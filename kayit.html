@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katılım Kayıt Sistemi - Sayfa 1 (Güncelleme Eklendi)</title>
+    <style>
+        /* Genel Stil Ayarları */
+        body { font-family: 'Roboto', 'Segoe UI', sans-serif; background-color: #eef2f5; color: #343a40; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: #ffffff; padding: 40px; border-radius: 12px; box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05); }
+        h1 { color: #004085; text-align: center; margin-bottom: 35px; font-weight: 300; border-bottom: 2px solid #f0f0f0; padding-bottom: 15px; }
+
+        /* Form Elemanları */
+        .form-group { margin-bottom: 25px; position: relative; } /* position: relative Otomatik Tamamlama için gerekli */
+        label { display: block; margin-bottom: 8px; font-weight: 500; color: #495057; }
+        input[type="text"], input[type="number"], select, textarea { 
+            width: 100%; padding: 12px; border: 1px solid #ced4da; border-radius: 8px; box-sizing: border-box; 
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        input:focus, select:focus, textarea:focus { border-color: #007bff; box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25); outline: none; }
+        textarea { resize: vertical; }
+
+        /* Ana Durum Butonları */
+        .status-buttons { display: flex; justify-content: space-between; margin-bottom: 30px; }
+        .status-buttons button { 
+            flex-grow: 1; padding: 14px 10px; margin: 0 5px; border: none; border-radius: 8px; cursor: pointer; 
+            font-weight: 600; transition: all 0.3s ease; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        #btn-katilacak { background-color: #28a745; color: white; }
+        #btn-katilmayacak { background-color: #dc3545; color: white; }
+        #btn-belirsiz { background-color: #ffc107; color: #343a40; }
+        #btn-ulasilamadi { background-color: #6c757d; color: white; }
+        .status-buttons button:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15); }
+        
+        /* Dinamik Alt Form Stilizasyonu */
+        .sub-form { 
+            border: 1px solid #b8daff; padding: 30px; border-radius: 10px; margin-top: 20px; 
+            background-color: #f8f9fa; box-shadow: 0 4px 10px rgba(0, 123, 255, 0.1);
+        }
+        .sub-form h3 { color: #007bff; margin-top: 0; margin-bottom: 20px; border-bottom: 1px dashed #ced4da; padding-bottom: 10px; }
+        .hidden { display: none; } 
+
+        /* Kaydet Butonu */
+        .save-button { 
+            background-color: #007bff; color: white; padding: 14px 25px; border: none; border-radius: 8px; 
+            cursor: pointer; display: block; width: 100%; margin-top: 30px; font-size: 1.1em; font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        .save-button:hover { background-color: #0056b3; }
+
+        /* Misafir Alanı Stilizasyonu */
+        #misafirler-container { padding: 15px; border: 1px dashed #dee2e6; border-radius: 5px; margin-top: 10px; background-color: #fff; }
+        #misafirler-container label { font-size: 0.9em; font-weight: normal; color: #6c757d; }
+        
+        /* Ulaşım/Konaklama Yan Yana Düzenleme */
+        .two-column-group { display: flex; gap: 20px; margin-bottom: 25px; }
+        .column-item { flex: 1; border: 1px solid #e9ecef; padding: 15px; border-radius: 8px; background-color: #ffffff; }
+
+        /* Toggle Switch Stilizasyonu */
+        .toggle-switch-group { 
+            display: flex; 
+            align-items: center; 
+            margin-top: 10px; 
+            height: 30px; 
+        }
+        .toggle-switch { 
+            position: relative; 
+            display: inline-block; 
+            width: 45px; 
+            height: 25px; 
+            margin: 0 10px 0 0; 
+        }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { 
+            position: absolute; 
+            cursor: pointer; 
+            top: 0; left: 0; right: 0; bottom: 0; 
+            background-color: #ccc; 
+            transition: .4s; 
+            border-radius: 25px; 
+        }
+        .slider:before { 
+            position: absolute; 
+            content: ""; 
+            height: 19px; 
+            width: 19px; 
+            left: 3px; 
+            bottom: 3px; 
+            background-color: white; 
+            transition: .4s; 
+            border-radius: 50%; 
+        }
+        input:checked + .slider { background-color: #28a745; }
+        input:focus + .slider { box-shadow: 0 0 1px #28a745; }
+        input:checked + .slider:before { transform: translateX(20px); }
+        .slider.round { border-radius: 25px; }
+        .slider.round:before { border-radius: 50%; }
+
+        /* Ulaşım/Konaklama Başlıkları */
+        .column-item label:first-child { 
+            font-size: 0.9em; 
+            color: #6c757d; 
+            font-weight: 400; 
+            margin-bottom: 5px; 
+        }
+        /* Yeni: Düzenleme Modu Başlık Stili */
+        #edit-info-title {
+            color: #dc3545;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        /* YENİ: Başarı Mesajı Stili */
+        .success-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #d4edda;
+            color: #155724;
+            padding: 20px 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            font-size: 1.2em;
+            font-weight: bold;
+            text-align: center;
+            border: 1px solid #c3e6cb;
+            display: none; /* Başlangıçta gizli */
+        }
+        
+        /* YENİ: Otomatik Tamamlama Stilleri */
+        .autocomplete-items {
+            position: absolute;
+            border: 1px solid #d4d4d4;
+            border-bottom: none;
+            border-top: none;
+            z-index: 99;
+            top: 100%;
+            left: 0;
+            right: 0;
+            width: 100%; 
+            background-color: #fff;
+            max-height: 200px;
+            overflow-y: auto;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .autocomplete-items div {
+            padding: 10px;
+            cursor: pointer;
+            background-color: #fff; 
+            border-bottom: 1px solid #d4d4d4; 
+            font-size: 0.95em;
+            color: #343a40;
+        }
+
+        .autocomplete-items div:hover {
+            /* Hover an item: */
+            background-color: #e9e9e9; 
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Üye Katılım Kayıt Ekranı</h1>
+        <div id="edit-info-title" class="hidden"></div> 
+
+        <div class="form-group">
+            <label for="adSoyad">👤 Ad Soyad (Üyeyi Seçiniz/Yazınız):</label>
+            <input type="text" id="adSoyad" placeholder="Üye adını yazmaya başlayın veya seçin..." onchange="otomatikDoldur(this.value)">
+        </div>
+        <div class="form-group">
+            <label for="sicilNo">🔢 Sicil No:</label>
+            <input type="text" id="sicilNo" placeholder="Sicil No otomatik dolacak/manuel girilebilir">
+        </div>
+        <div class="form-group">
+            <label for="gsm">📱 GSM Numarası:</label>
+            <input type="text" id="gsm" placeholder="GSM Numarası otomatik dolacak/manuel girilebilir">
+        </div>
+
+        <div class="status-buttons">
+            <button id="btn-katilacak" onclick="gosterGizle('katilacak')">✅ Katılacak</button>
+            <button id="btn-katilmayacak" onclick="gosterGizle('katilmayacak')">❌ Katılamayacak</button>
+            <button id="btn-belirsiz" onclick="gosterGizle('belirsiz')">❓ Belirsiz / Dönüş Yapacak</button>
+            <button id="btn-ulasilamadi" onclick="gosterGizle('ulasilamadi')">🚫 Ulaşılamadı</button>
+        </div>
+
+        <div id="sub-forms">
+
+            <div id="katilacak-form" class="sub-form hidden">
+                <h3>⭐ Katılımcı Detayları ve Özel Bilgiler</h3>
+                
+                <div class="form-group">
+                    <label for="katilimSayisi">👥 Toplam Kaç Kişi Katılacak (Kendisi Dahil):</label>
+                    <input type="number" id="katilimSayisi" min="1" value="1" oninput="misafirAlanlariniOlustur(this.value)" required>
+                </div>
+
+                <div id="misafirler-container">
+                    </div>
+
+                <div class="form-group">
+                    <label for="plaketDurumu">🏅 Plaket Durumu (Zorunlu):</label>
+                    <select id="plaketDurumu" required>
+                        <option value="">-- Plaket Seçiniz --</option>
+                        <option value="Hayir">Hayır (Plaket Alan Üye Değil)</option>
+                        <option value="30.Yil">30. Yıl Plaketi</option>
+                        <option value="35.Yil">35. Yıl Plaketi</option>
+                    </select>
+                </div>
+
+                <div class="two-column-group">
+                    
+                    <div class="column-item">
+                        <label>🚌 Ulaşım İstiyor Mu?</label>
+                        <div class="toggle-switch-group">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="ulasimToggle" onclick="ulasimIlGoster(this.checked)">
+                                <span class="slider round"></span>
+                            </label>
+                            <span id="ulasimDurumuLabel" style="font-weight: bold; color: #dc3545;">HAYIR</span>
+                        </div>
+
+                        <div class="form-group hidden" id="ulasim-il-group">
+                            <label for="ulasimIli">📍 Ulaşım İstenen Bağlı İl:</label>
+                            <select id="ulasimIli">
+                                <option value="">-- İl Seçiniz --</option>
+                                <option value="Il-A">İl A</option>
+                                <option value="Il-B">İl B</option>
+                                <option value="Il-C">İl C</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="column-item">
+                        <label>🛌 Konaklama İstiyor Mu?</label>
+                        <div class="toggle-switch-group">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="konaklamaToggle" onclick="konaklamaGosterGizle(this.checked)">
+                                <span class="slider round"></span>
+                            </label>
+                            <span id="konaklamaDurumuLabel" style="font-weight: bold; color: #dc3545;">HAYIR</span>
+                        </div>
+                        <div class="form-group hidden" id="konaklama-sayisi-group">
+                            <label for="konaklamaSayisi">Konaklama Yapacak Kişi Sayısı:</label>
+                            <input type="number" id="konaklamaSayisi" min="1" value="1" placeholder="Kendisi ve misafirleri dahil">
+                        </div>
+                    </div>
+
+                </div>
+                <button class="save-button" id="katilacak-kaydet-btn" onclick="kaydet('katilacak')">Katılımı Kaydet</button>
+            </div>
+
+            <div id="katilmayacak-form" class="sub-form hidden">
+                <h3>📝 Katılamama Notu</h3>
+                <div class="form-group">
+                    <label for="katilmayacakNot">Not (Varsa Önemli Bilgi):</label>
+                    <textarea id="katilmayacakNot" rows="3" placeholder="Üye'nin katılamama nedenini veya önemli bir notu buraya yazınız..."></textarea>
+                </div>
+                <button class="save-button" id="katilmayacak-kaydet-btn" onclick="kaydet('katilmayacak')">Kaydı Tamamla</button>
+            </div>
+
+            <div id="belirsiz-form" class="sub-form hidden">
+                <h3>🔄 Belirsizlik Notu</h3>
+                <div class="form-group">
+                    <label for="belirsizNot">Not (Varsa Geri Dönüş Notu):</label>
+                    <textarea id="belirsizNot" rows="3" placeholder="Üye'nin dönüş yapacağı tarih veya görüşme notlarınızı yazınız..."></textarea>
+                </div>
+                <button class="save-button" id="belirsiz-kaydet-btn" onclick="kaydet('belirsiz')">Kaydı Tamamla</button>
+            </div>
+
+            <div id="ulasilamadi-form" class="sub-form hidden">
+                <h3>🚫 Ulaşılamadı</h3>
+                <p style="color: #6c757d; text-align: center;">Üyeye ulaşılamadığı bilgisi notsuz olarak kaydedilecektir.</p>
+                <button class="save-button" id="ulasilamadi-kaydet-btn" onclick="kaydet('ulasilamadi')">Ulaşılamadı Olarak Kaydet</button>
+            </div>
+
+        </div>
+        
+    </div>
+    
+    <div id="success-modal" class="success-modal">
+        <p id="modal-message"></p>
+    </div>
+
+    <script>
+	    // --- YENİ: Masa Atamasını Kaldırma Fonksiyonu ---
+        function unassignFromTable(recordId) {
+            const masaData = localStorage.getItem('masaDuzenleri');
+            if (!masaData) return;
+
+            try {
+                let masaDuzenleri = JSON.parse(masaData);
+                let changesMade = false;
+
+                masaDuzenleri = masaDuzenleri.map(masa => {
+                    const initialCount = masa.atananlar ? masa.atananlar.length : 0;
+                    
+                    // Eğer atananlar listesinde bu ID varsa filtrele ve sil
+                    if (masa.atananlar) {
+                        masa.atananlar = masa.atananlar.filter(atanan => atanan.id !== recordId);
+                    } else {
+                        masa.atananlar = [];
+                    }
+                    
+                    if (masa.atananlar.length !== initialCount) {
+                        changesMade = true;
+                    }
+                    return masa;
+                });
+
+                if (changesMade) {
+                    localStorage.setItem('masaDuzenleri', JSON.stringify(masaDuzenleri));
+                    console.log(`Katılımcı ID: ${recordId} tüm masalardan başarıyla kaldırıldı.`);
+                }
+
+            } catch (e) {
+                console.error("Masa düzeni verisi okunurken/güncellenirken hata oluştu.", e);
+            }
+        }
+        
+        // Örnek Üye Veri Tabanı 
+        const uyeler = [
+            { adSoyad: "Necati Çayan", sicilNo: "12345", gsm: "5321112233" }, 
+            { adSoyad: "Ayşe Yılmaz", sicilNo: "67890", gsm: "5449998877" }, 
+            { adSoyad: "Mehmet Demir", sicilNo: "55555", gsm: "5334445566" },
+        ];
+        
+        // --- YENİ: Otomatik Tamamlama İçin HTML Elementi Oluşturma ---
+        function createAutocompleteList(input, arr) {
+            // Önceki listeyi temizle
+            let currentList = document.getElementById(input.id + "autocomplete-list");
+            if (currentList) {
+                currentList.parentNode.removeChild(currentList);
+            }
+            
+            // Eğer girdi boşsa listeyi oluşturma
+            const val = input.value;
+            if (!val) { return false; }
+            
+            // Açılır listeyi tutacak div'i oluştur
+            currentList = document.createElement("DIV");
+            currentList.setAttribute("id", input.id + "autocomplete-list");
+            currentList.setAttribute("class", "autocomplete-items");
+            
+            // Input'un altına yerleştir
+            input.parentNode.appendChild(currentList);
+            
+            // Filtreleme ve Listeleme
+            arr.forEach(uye => {
+                // Büyük/küçük harf duyarlılığını kaldırmak için ikisini de küçük harfe çevir
+                const uyeAd = uye.adSoyad.toLowerCase();
+                const inputValue = val.toLowerCase();
+                
+                // Eğer üye adı, girilen değeri içeriyorsa (indexOf >= 0)
+                if (uyeAd.indexOf(inputValue) > -1) {
+                    
+                    // Sonuç div'ini oluştur
+                    const b = document.createElement("DIV");
+                    
+                    // Eşleşen kısmı kalın (bold) yap
+                    const index = uyeAd.indexOf(inputValue);
+                    const matchedPart = uye.adSoyad.substr(index, val.length);
+                    const beforeMatch = uye.adSoyad.substr(0, index);
+                    const afterMatch = uye.adSoyad.substr(index + val.length);
+                    
+                    b.innerHTML = beforeMatch + "<strong>" + matchedPart + "</strong>" + afterMatch;
+                    
+                    // Seçilen değeri otomatik doldurmak için bir input alanı ekle (gizli)
+                    b.innerHTML += "<input type='hidden' value='" + uye.adSoyad + "'>";
+                    
+                    // Tıklama olayını tanımla
+                    b.addEventListener("click", function(e) {
+                        // Gizli input'un değerini ana input'a taşı (yani tam adı)
+                        input.value = this.getElementsByTagName("input")[0].value;
+                        
+                        // Otomatik doldurma fonksiyonunu çağır (Sicil No ve GSM için)
+                        otomatikDoldur(input.value);
+                        
+                        // Listeyi kapat
+                        let parentList = document.getElementById(input.id + "autocomplete-list");
+                        if (parentList) {
+                            parentList.parentNode.removeChild(parentList);
+                        }
+                    });
+                    currentList.appendChild(b);
+                }
+            });
+        }
+        
+        // --- YENİ: Otomatik Tamamlama Listesini Kapatma ---
+        function closeAllLists(elmnt) {
+            const x = document.getElementsByClassName("autocomplete-items");
+            for (let i = 0; i < x.length; i++) {
+                if (elmnt != x[i] && elmnt != document.getElementById('adSoyad')) {
+                    x[i].parentNode.removeChild(x[i]);
+                }
+            }
+        }
+
+        // --- YENİ: Başarı Mesajı Gösterimi Fonksiyonu ---
+        function showSuccessMessage(message) {
+            const modal = document.getElementById('success-modal');
+            document.getElementById('modal-message').textContent = message;
+            modal.style.display = 'block';
+            
+            // 3 saniye sonra otomatik olarak kaybolur
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 3000);
+        }
+
+        // --- 1. Otomatik Doldurma Fonksiyonu (Mevcut) ---
+        function otomatikDoldur(adSoyad) {
+            // Trim() kullanılarak boşluklardan arındırılmış ve küçük harfli arama yapılır.
+            const uye = uyeler.find(u => u.adSoyad.toLowerCase().trim() === adSoyad.toLowerCase().trim());
+            document.getElementById('sicilNo').value = uye ? uye.sicilNo : '';
+            document.getElementById('gsm').value = uye ? uye.gsm : ''; 
+            // Eğer üye bulunursa, belki eski kaydını yüklemek istenir.
+            // Bu kısım için `rapor.html`'den gelen bir bağlantı mantığı kurulabilir, şimdilik sadece temel alanları doldurur.
+            misafirAlanlariniOlustur(document.getElementById('katilimSayisi').value); 
+        }
+
+        // --- 2. Alt Formları Göster/Gizle Fonksiyonu (YENİ TOGGLE MANTIĞI) ---
+        function gosterGizle(formAdi) {
+            const forms = ['katilacak', 'katilmayacak', 'belirsiz', 'ulasilamadi'];
+            const targetElement = document.getElementById(formAdi + '-form');
+
+            if (!targetElement) return; // Hata kontrolü
+
+            // Hedef formun şu anki durumunu kontrol et (gizli mi?)
+            const isHidden = targetElement.classList.contains('hidden');
+
+            // Önce TÜM formları gizle
+            forms.forEach(id => {
+                const element = document.getElementById(id + '-form');
+                if (element) {
+                    element.classList.add('hidden');
+                }
+            });
+
+            // Eğer hedef form daha önce gizliyse (yani açılmak isteniyorsa), göster
+            if (isHidden) {
+                 targetElement.classList.remove('hidden');
+            }
+        }
+
+        function sifirlaFormDurumu() {
+            const forms = ['katilacak', 'katilmayacak', 'belirsiz', 'ulasilamadi'];
+            forms.forEach(id => {
+                const element = document.getElementById(id + '-form');
+                if (element) {
+                    element.classList.add('hidden');
+                }
+            });
+        }
+
+        // --- 3. Misafir Alanlarını Dinamik Olarak Oluşturma ---
+        function misafirAlanlariniOlustur(sayiStr, misafirler = []) {
+            const sayi = parseInt(sayiStr);
+            const container = document.getElementById('misafirler-container');
+            container.innerHTML = ''; 
+            
+            if (isNaN(sayi) || sayi < 1) {
+                document.getElementById('katilimSayisi').value = 1;
+                return;
+            }
+
+            if (sayi > 1) {
+                for (let i = 1; i < sayi; i++) {
+                    const div = document.createElement('div');
+                    div.className = 'form-group';
+                    // Düzenleme modunda misafir adını önceden doldur
+                    const misafirAdi = misafirler[i - 1] || ''; 
+                    div.innerHTML = `
+                        <label for="misafir${i}">Misafir ${i} Bilgisi (Örn: Eş, Arkadaş, Vb.):</label>
+                        <input type="text" id="misafir${i}" placeholder="Misafir ${i} Bilgisini Giriniz" value="${misafirAdi}">
+                    `;
+                    container.appendChild(div);
+                }
+            }
+        }
+
+        // --- 4. Ulaşım İl Alanını Göster/Gizle ---
+        function ulasimIlGoster(isChecked) {
+            const ilGroup = document.getElementById('ulasim-il-group');
+            const durumLabel = document.getElementById('ulasimDurumuLabel');
+
+            if (isChecked) {
+                ilGroup.classList.remove('hidden');
+                document.getElementById('ulasimIli').setAttribute('required', 'required');
+                durumLabel.textContent = 'EVET';
+                durumLabel.style.color = '#28a745';
+            } else {
+                ilGroup.classList.add('hidden');
+                document.getElementById('ulasimIli').removeAttribute('required');
+                document.getElementById('ulasimIli').value = ''; 
+                durumLabel.textContent = 'HAYIR';
+                durumLabel.style.color = '#dc3545';
+            }
+        }
+
+        // --- 5. Konaklama Sayısı Alanını Göster/Gizle ---
+        function konaklamaGosterGizle(isChecked) {
+            const sayiGroup = document.getElementById('konaklama-sayisi-group');
+            const durumLabel = document.getElementById('konaklamaDurumuLabel');
+            const konaklamaSayisiInput = document.getElementById('konaklamaSayisi');
+
+            if (isChecked) {
+                sayiGroup.classList.remove('hidden');
+                konaklamaSayisiInput.setAttribute('required', 'required');
+                durumLabel.textContent = 'EVET';
+                durumLabel.style.color = '#28a745';
+            } else {
+                sayiGroup.classList.add('hidden');
+                konaklamaSayisiInput.removeAttribute('required');
+                konaklamaSayisiInput.value = 1; 
+                durumLabel.textContent = 'HAYIR';
+                durumLabel.style.color = '#dc3545';
+            }
+        }
+        
+        // --- 6. Kayıt/Güncelleme İşlemi ---
+        function kaydet(durum) {
+            const editRecordId = sessionStorage.getItem('editRecordId');
+            
+            // 1. Temel Veri Toplama
+            const adSoyad = document.getElementById('adSoyad').value.trim(); // Trim eklendi
+            const sicilNo = document.getElementById('sicilNo').value.trim();
+            const gsm = document.getElementById('gsm').value.trim(); 
+            
+            // Başlangıç değerleri
+            let katilimSayisi = 0;
+            let plaketDurumu = "Hayir";
+            let ulasim = "Hayir";
+            let ulasimIli = "Yok";
+            let konaklama = "Hayir";
+            let konaklamaSayisi = 0;
+            let note = "";
+            let misafirler = [];
+            
+            // 2. Validasyon (Temel)
+            if (!adSoyad || !sicilNo || !gsm) {
+                alert("Lütfen Ad Soyad, Sicil No ve GSM Numarası alanlarını doldurunuz.");
+                return;
+            }
+
+            // 3. Duruma Göre Detaylı Veri Toplama ve Validasyon
+            if (durum === 'katilacak') {
+                katilimSayisi = parseInt(document.getElementById('katilimSayisi').value) || 1;
+                plaketDurumu = document.getElementById('plaketDurumu').value;
+                ulasim = document.getElementById('ulasimToggle').checked ? 'Evet' : 'Hayır';
+                konaklama = document.getElementById('konaklamaToggle').checked ? 'Evet' : 'Hayır';
+                
+                if (!plaketDurumu) {
+                    alert("Lütfen Plaket Durumunu seçiniz.");
+                    return;
+                }
+
+                if (ulasim === 'Evet') {
+                    ulasimIli = document.getElementById('ulasimIli').value;
+                    if (!ulasimIli) {
+                         alert("Lütfen Ulaşım istenen ili seçiniz.");
+                         return;
+                    }
+                }
+
+                if (konaklama === 'Evet') {
+                    konaklamaSayisi = parseInt(document.getElementById('konaklamaSayisi').value) || 1;
+                    if (konaklamaSayisi < 1) {
+                         alert("Lütfen Konaklama yapacak kişi sayısını giriniz.");
+                         return;
+                    }
+                }
+                
+                for (let i = 1; i < katilimSayisi; i++) {
+                    const misafirAd = document.getElementById(`misafir${i}`).value || `Misafir ${i}`;
+                    misafirler.push(misafirAd);
+                }
+
+            } else if (durum === 'katilmayacak') {
+                note = document.getElementById('katilmayacakNot').value;
+                katilimSayisi = 1; 
+                plaketDurumu = "Hayir"; 
+            } else if (durum === 'belirsiz') {
+                note = document.getElementById('belirsizNot').value;
+                katilimSayisi = 1;
+                plaketDurumu = "Hayir"; 
+            } else if (durum === 'ulasilamadi') {
+                 katilimSayisi = 0; 
+                 plaketDurumu = "Hayir"; 
+            }
+
+            // 4. Kayıt Objesini Hazırlama
+            const newRecord = {
+                id: editRecordId ? parseInt(editRecordId) : null, // ID'yi koru veya null yap
+                adSoyad: adSoyad,
+                sicilNo: sicilNo,
+                gsm: gsm,
+                durum: durum,
+                katilimSayisi: katilimSayisi,
+                plaketDurumu: plaketDurumu,
+                ulasim: ulasim,
+                ulasimIli: ulasimIli,
+                konaklama: konaklama,
+                konaklamaSayisi: konaklamaSayisi,
+                not: note,
+                misafirler: misafirler 
+            };
+
+            // 5. localStorage İşlemi: Kayıt mı, Güncelleme mi?
+            let existingRecords = JSON.parse(localStorage.getItem('katilimKayitlari') || '[]');
+            let message = '';
+            
+            if (editRecordId) {
+                // Güncelleme İşlemi
+                const index = existingRecords.findIndex(r => r.id === parseInt(editRecordId));
+                if (index !== -1) {
+                    existingRecords[index] = newRecord; // Kaydı değiştir
+                    message = `${adSoyad} - Başarıyla Güncellendi!`;
+                    sessionStorage.removeItem('editRecordId'); // ID'yi temizle
+                } else {
+                    showSuccessMessage(`Hata: Düzenlenecek kayıt bulunamadı. ID: ${editRecordId}`);
+                    return;
+                }
+            } else {
+                // Yeni Kayıt İşlemi
+                // ID üretimi için maksimum ID'yi bulma:
+                const maxId = existingRecords.length > 0 ? Math.max(...existingRecords.map(r => r.id || 0)) : 0;
+                const newId = maxId + 1;
+                newRecord.id = newId;
+                existingRecords.push(newRecord);
+                message = `${adSoyad} - Başarıyla Kaydedildi! (ID: ${newId})`;
+            }
+
+            localStorage.setItem('katilimKayitlari', JSON.stringify(existingRecords));
+
+            // Custom Başarı Mesajını Göster
+            showSuccessMessage(message);
+            
+            // Formu sıfırlama (Yeni kayıt için)
+            sifirlaForm();
+        }
+
+        // --- Formu Tamamen Sıfırlama Fonksiyonu (YENİ) ---
+        function sifirlaForm() {
+            document.getElementById('adSoyad').value = '';
+            document.getElementById('sicilNo').value = '';
+            document.getElementById('gsm').value = ''; 
+            document.getElementById('katilimSayisi').value = 1;
+            
+            // Not alanlarını sıfırla
+            document.getElementById('katilmayacakNot').value = '';
+            document.getElementById('belirsizNot').value = '';
+            
+            // Plaket ve Ulaşım/Konaklama ayarlarını sıfırla
+            document.getElementById('plaketDurumu').value = '';
+            document.getElementById('ulasimToggle').checked = false;
+            ulasimIlGoster(false);
+            document.getElementById('konaklamaToggle').checked = false;
+            konaklamaGosterGizle(false); 
+            
+            sifirlaFormDurumu(); // Tüm alt formları gizle
+            misafirAlanlariniOlustur(1); // Misafir alanlarını temizle
+
+            // Düzenleme Modu Göstergelerini Sıfırla
+            document.getElementById('edit-info-title').classList.add('hidden');
+            const saveButtons = document.querySelectorAll('.save-button');
+            saveButtons.forEach(btn => btn.textContent = btn.id.includes('katilacak') ? 'Katılımı Kaydet' : 'Kaydı Tamamla');
+        }
+
+
+        // --- Düzenleme Modu Yükleme Fonksiyonu (YENİ) ---
+        function yukleVeDuzenle(recordId) {
+            let records = JSON.parse(localStorage.getItem('katilimKayitlari') || '[]');
+            const record = records.find(r => r.id === parseInt(recordId));
+            
+            if (!record) {
+                alert("Hata: Düzenlenecek kayıt bulunamadı.");
+                sessionStorage.removeItem('editRecordId');
+                return;
+            }
+
+            // 1. Temel Alanları Doldur
+            document.getElementById('adSoyad').value = record.adSoyad;
+            document.getElementById('sicilNo').value = record.sicilNo;
+            document.getElementById('gsm').value = record.gsm; 
+
+            // 2. Durum Butonuna Tıkla ve Alanları Doldur
+            // Toggle mantığı nedeniyle gosterGizle() yerine doğrudan açma mantığı kullanılır.
+            sifirlaFormDurumu(); 
+            const targetElement = document.getElementById(record.durum + '-form');
+            if (targetElement) {
+                 targetElement.classList.remove('hidden');
+            }
+            
+            // 3. Düzenleme Moduna Özel Alanları Doldur
+            if (record.durum === 'katilacak') {
+                document.getElementById('katilimSayisi').value = record.katilimSayisi;
+                misafirAlanlariniOlustur(record.katilimSayisi, record.misafirler);
+                document.getElementById('plaketDurumu').value = record.plaketDurumu;
+                
+                // Ulaşım
+                const ulasimCheck = record.ulasim === 'Evet';
+                document.getElementById('ulasimToggle').checked = ulasimCheck;
+                ulasimIlGoster(ulasimCheck);
+                if (ulasimCheck) {
+                    document.getElementById('ulasimIli').value = record.ulasimIli;
+                }
+                
+                // Konaklama
+                const konaklamaCheck = record.konaklama === 'Evet';
+                document.getElementById('konaklamaToggle').checked = konaklamaCheck;
+                konaklamaGosterGizle(konaklamaCheck);
+                if (konaklamaCheck) {
+                    document.getElementById('konaklamaSayisi').value = record.konaklamaSayisi;
+                }
+
+            } else if (record.durum === 'katilmayacak') {
+                document.getElementById('katilmayacakNot').value = record.not;
+            } else if (record.durum === 'belirsiz') {
+                document.getElementById('belirsizNot').value = record.not;
+            }
+
+            // 4. Arayüzü Düzenleme Moduna Çevir
+            document.getElementById('edit-info-title').textContent = `ID: ${recordId} Kaydını Düzenliyorsunuz`;
+            document.getElementById('edit-info-title').classList.remove('hidden');
+
+            const saveButtons = document.querySelectorAll('.save-button');
+            saveButtons.forEach(btn => btn.textContent = 'Kaydı Güncelle');
+        }
+
+        // --- Sayfa Yüklemede Çalışan Kod ---
+        document.addEventListener('DOMContentLoaded', () => {
+             // 1. Standart Yükleme: Hiçbir formu otomatik açma
+             sifirlaFormDurumu();
+             misafirAlanlariniOlustur(1);
+             konaklamaGosterGizle(false); 
+             
+             // 2. Düzenleme Modu Kontrolü
+             const editRecordId = sessionStorage.getItem('editRecordId');
+             if (editRecordId) {
+                 yukleVeDuzenle(editRecordId);
+             }
+             
+             // 3. Otomatik Tamamlama Event Listener'ı
+             const adSoyadInput = document.getElementById('adSoyad');
+             
+             // Her tuş vuruşunda listeyi oluştur
+             adSoyadInput.addEventListener("input", function(e) {
+                 createAutocompleteList(this, uyeler);
+             });
+
+             // Sayfanın herhangi bir yerine tıklayınca listeyi kapat
+             document.addEventListener("click", function (e) {
+                 closeAllLists(e.target);
+             });
+        });
+    </script>
+</body>
+</html>
