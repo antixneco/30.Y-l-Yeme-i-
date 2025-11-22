@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masa Düzeni Kurgulama Ekranı</title>
+    <style>
+        /* Genel Stil Ayarları (Tema Uyumlu) */
+        body { font-family: 'Roboto', 'Segoe UI', sans-serif; background-color: #eef2f5; color: #343a40; padding: 20px; }
+        .container { 
+            max-width: 1500px; 
+            margin: 0 auto; 
+            background: #ffffff; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05); 
+            display: flex; 
+            gap: 30px; 
+            min-height: 80vh; 
+        }
+        h1 { color: #004085; text-align: center; margin-bottom: 30px; font-weight: 300; border-bottom: 2px solid #f0f0f0; padding-bottom: 15px; }
+        h2 { color: #004085; font-weight: 400; margin-bottom: 10px; }
+
+        /* Panel Stili */
+        .panel { 
+            background-color: #f7faff; 
+            padding: 20px; 
+            border-radius: 8px; 
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.05); 
+            border: 1px solid #e1e7ec;
+        }
+        /* Havuz Alanı Drop Stili */
+        #katilimciHavuzu.drag-over { 
+            border: 2px dashed #DC3545 !important; 
+            background-color: #ffeaea !important; 
+        }
+
+        /* BUTONLAR (Tema Rengi: #004085) */
+        .btn { padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: 500; transition: background-color 0.3s, transform 0.1s; }
+        .btn-primary { background-color: #004085; color: white; }
+        .btn-primary:hover { background-color: #002e60; }
+        .btn-success { background-color: #28a745; color: white; } 
+        .btn-success:hover { background-color: #1e7e34; }
+        .btn-danger { background-color: #dc3545; color: white; }
+        .btn-danger:hover { background-color: #bd2130; }
+        .btn-sm { padding: 4px 8px; font-size: 0.8em; }
+
+        /* YENİ MASA EKLE BUTONU (Estetik) */
+        #yeniMasaEkleBtn {
+            background-color: #ffc107; /* Sarı renk */
+            color: #343a40;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 20px; /* Ovalleştirilmiş */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            white-space: nowrap; /* Metnin tek satırda kalmasını sağlar */
+        }
+        #yeniMasaEkleBtn:hover {
+            background-color: #e0a800;
+            transform: translateY(-1px);
+        }
+        #yeniMasaEkleBtn:active {
+            transform: translateY(1px);
+        }
+        
+        /* SIFIRLAMA BUTONU */
+        #sifirlaMasaDuzeniniBtn {
+             background-color: #dc3545; 
+             color: white;
+             padding: 10px 20px;
+             border-radius: 20px;
+        }
+        #sifirlaMasaDuzeniniBtn:hover {
+            background-color: #c82333;
+            transform: translateY(-1px);
+        }
+
+
+        /* KATILIMCI HAVUZU (SOL) */
+        #katilimciHavuzu { flex: 1; max-width: 400px; }
+        #havuzListesi { 
+            height: calc(80vh - 250px); /* Yüksekliği yeni özet alanına göre ayarla */
+            overflow-y: auto; 
+            margin-top: 15px;
+            padding: 10px;
+            border: 1px solid #ced4da; 
+            background-color: #fff;
+        }
+        .katilimci-kart { 
+            background-color: #e9f0f9; 
+            border: 1px solid #b3cde0; 
+            padding: 10px; 
+            margin-bottom: 8px; 
+            border-radius: 4px; 
+            cursor: grab;
+            display: block; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .kart-baslik { display: flex; justify-content: space-between; align-items: center; }
+        .katilimci-kart:hover { background-color: #d1e0f0; }
+        
+        /* EK DETAYLAR */
+        .katilimci-detay { font-size: 0.85em; color: #406080; margin-top: 5px; border-top: 1px dashed #ced4da; padding-top: 5px; }
+        .katilimci-sayi { font-weight: bold; color: #004085; background-color: #b3cde0; padding: 2px 8px; border-radius: 12px; font-size: 0.8em; }
+
+        /* MASA ALANI (SAĞ) */
+        #masaYonetimAlani { flex: 3; }
+        #masaListesi { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 20px; }
+        .masa { 
+            padding: 15px; 
+            border-radius: 8px; 
+            min-width: 300px; 
+            min-height: 150px; 
+            flex-grow: 1; 
+            flex-basis: calc(33.333% - 20px); 
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            transition: min-height 0.3s ease-in-out, padding 0.3s ease-in-out, opacity 0.3s;
+            background-image: url('REPLACE_WITH_YOUR_TABLE_IMAGE_URL'); 
+            background-size: cover; 
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+        
+        /* DARALTILMIŞ GÖRÜNÜM */
+        .masa.collapsed {
+             min-height: 70px; 
+             padding-bottom: 5px; 
+        }
+        .masa.collapsed .atananlar-listesi {
+            display: none !important;
+        }
+
+        /* FİLTRELENMİŞ GÖRÜNÜM (Gizleme) */
+        .masa.filtered-out {
+            display: none !important;
+        }
+        
+        .masa-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 10px; 
+            border-bottom: 1px solid #eee; 
+            padding-bottom: 5px; 
+        }
+
+        /* Daraltma/Genişletme Butonu Stili */
+        .toggle-btn {
+            background: none;
+            border: none;
+            font-size: 1.2em;
+            color: #004085;
+            cursor: pointer;
+            padding: 0 5px;
+            line-height: 1;
+            transition: transform 0.2s, color 0.2s;
+        }
+        .toggle-btn:hover {
+            color: #002e60;
+            transform: scale(1.1);
+        }
+        
+        /* Yeni Konteyner ve Silindir Stilleri */
+        .masa-adi-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .capacity-meter {
+            width: 16px;
+            height: 40px; 
+            border: 1px solid #004085;
+            border-radius: 8px;
+            background-color: #e9ecef;
+            display: flex;
+            flex-direction: column-reverse; /* Doluluk alttan başlar */
+            overflow: hidden;
+        }
+        .meter-fill {
+            width: 100%;
+            transition: height 0.3s, background-color 0.3s;
+        }
+        /* Masa Adı Stili */
+        .masa-adi { font-weight: bold; color: #004085; font-size: 1.2em; cursor: pointer; text-decoration: underline; }
+        .masa-adi:hover { color: #002e60; }
+
+        .masa-kapasite { font-size: 0.9em; color: #6c757d; }
+        .masa-kapasite.dolu { color: #dc3545; font-weight: bold; } 
+        .atama-yapilmis { 
+            background-color: #f8f9fa; 
+            border: 1px solid #e9ecef; 
+            padding: 7px; 
+            margin-bottom: 5px; 
+            border-radius: 3px; 
+            cursor: grab; 
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95em;
+        }
+        .atama-yapilmis:hover { background-color: #e2e6ea; }
+        
+        /* MUTED (YUMUŞAK) DOLULUK RENKLERİ */
+        .doluluk-0 { background-color: rgba(248, 249, 250, 0.8); border: 1px solid #ced4da; } 
+        .doluluk-25 { background-color: rgba(230, 243, 255, 0.8); border: 1px solid #b3cde0; } 
+        .doluluk-50 { background-color: rgba(209, 232, 255, 0.8); border: 1px solid #8cb7e4; } 
+        .doluluk-75 { background-color: rgba(255, 224, 178, 0.8); border: 1px solid #ffcc80; } 
+        .doluluk-100 { background-color: rgba(255, 204, 128, 0.8); border: 1px solid #ffab40; } 
+        .doluluk-ustu { background-color: rgba(255, 171, 145, 0.8); border: 2px solid #ff8a8a; } 
+
+        /* Form Elemanları */
+        input[type="text"] { 
+            width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px; 
+            box-sizing: border-box; 
+        }
+        /* Masa Filtresi Select Stili */
+        #masaFiltreSelect {
+            padding: 8px 12px;
+            border-radius: 20px; 
+            border: 1px solid #b3cde0;
+            width: 250px;
+            min-width: 150px;
+            background-color: white;
+        }
+        #masaFiltreSelect:focus {
+            border-color: #004085;
+            box-shadow: 0 0 5px rgba(0, 64, 133, 0.2);
+            outline: none;
+        }
+
+        /* DRAG & DROP STILLERİ */
+        .dragging { opacity: 0.5; }
+        .drag-over { border: 2px dashed #004085 !important; background-color: #f0f8ff !important; }
+
+        /* --- MODAL STİLLERİ --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.6); display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(3px); opacity: 0; transition: opacity 0.3s; }
+        .modal-overlay.active { opacity: 1; }
+        .custom-modal { background: #ffffff; padding: 30px; border-radius: 10px; box-shadow: 0 5px 25px rgba(0, 0, 0, 0.5); width: 90%; max-width: 450px; transform: scale(0.95); transition: transform 0.3s; }
+        .custom-modal.active { transform: scale(1); }
+        .modal-header { font-size: 1.5em; font-weight: 500; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
+        .modal-body { margin-bottom: 20px; line-height: 1.5; }
+        .modal-footer { text-align: right; }
+        /* Tip'e Göre Renkler */
+        .modal-success .modal-header { color: #28a745; }
+        .modal-warning .modal-header { color: #ffc107; }
+        .modal-danger .modal-header { color: #dc3545; }
+        .modal-primary .modal-header { color: #004085; }
+        /* Input Alanları için Prompt Modal */
+        .prompt-input-group { margin-bottom: 15px; }
+        .prompt-input-group label { display: block; margin-bottom: 5px; font-weight: 500; color: #495057; }
+        .prompt-input-group input[type="text"], 
+        .prompt-input-group input[type="number"] { width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 4px; box-sizing: border-box; font-size: 1em; }
+    </style>
+</head>
+<body>
+ 	<!-- ==== SAYFALAR ARASI GEÇİŞ MENÜSÜ ==== -->
+<nav style="background:#f0f0f0; padding:10px; margin-bottom:20px; border-bottom:1px solid #ccc;">
+  <a href="kayit.html" style="margin-right:15px;">Ana Sayfa</a>
+  <a href="rapor.html" style="margin-right:15px;">İstatistik Sayfası</a>
+  <a href="masa_duzeni.html" style="margin-right:15px;">Masa</a>
+</nav>
+<!-- ===================================== -->
+<body>
+<body>
+
+    <div class="container">
+        <h1 style="width: 100%; position: absolute; top: 0; left: 0; margin-top: 20px;">Masa Düzeni Kurgulama Ekranı</h1>
+        
+        <div style="margin-top: 50px; width: 100%; display: flex; gap: 30px;">
+            <div id="katilimciHavuzu" class="panel">
+                <h2>👥 Atanmayı Bekleyen Katılımcılar <span id="havuzKalanKisi" class="katilimci-sayi"></span></h2>
+                
+                <div id="masaOzeti" style="font-size: 0.85em; color: #406080; margin-bottom: 10px; line-height: 1.4; border-bottom: 1px dashed #ced4da; padding-bottom: 10px;">
+                    </div>
+                
+                <p style="font-size: 0.9em; color: #6c757d; margin-bottom: 15px;">(Masadan havuza sürükleyerek çıkarabilirsiniz)</p>
+                <div class="form-group">
+                    <input type="text" id="havuzArama" placeholder="Ad/Sicil No ile filtrele...">
+                </div>
+                <div id="havuzListesi">
+                    </div>
+            </div>
+
+            <div id="masaYonetimAlani">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>🍽️ Masa Yönetimi</h2>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <select id="masaFiltreSelect" title="Masaları filtrelemek için seçin"></select>
+                        <button id="yeniMasaEkleBtn">➕ Yeni Masa Ekle</button>
+                        <button id="sifirlaMasaDuzeniniBtn" title="Tüm masaları siler, kişileri havuza atar ve 1-40 arası 10 kişilik masaları yeniden oluşturur.">🔄 Masa Düzenini Sıfırla</button>
+                    </div>
+                </div>
+                <div id="masaListesi">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="customModalOverlay" class="modal-overlay">
+        <div id="customModal" class="custom-modal">
+            <div id="modalHeader" class="modal-header"></div>
+            <div id="modalBody" class="modal-body"></div>
+            <div id="modalFooter" class="modal-footer">
+                <button id="modalCancel" class="btn btn-sm btn-danger" style="margin-right: 10px; display: none;">İptal</button>
+                <button id="modalConfirm" class="btn btn-sm btn-primary">Tamam</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="promptModalOverlay" class="modal-overlay">
+        <div id="promptModal" class="custom-modal modal-primary">
+            <div id="promptHeader" class="modal-header">Masa Bilgilerini Düzenle</div>
+            <div class="modal-body">
+                <div class="prompt-input-group">
+                    <label for="inputMasaAdi">Masa Adı:</label>
+                    <input type="text" id="inputMasaAdi" required>
+                </div>
+                <div class="prompt-input-group">
+                    <label for="inputKapasite">Kapasite (Kontenjan):</label>
+                    <input type="number" id="inputKapasite" min="1" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="promptCancel" class="btn btn-sm btn-danger">İptal</button>
+                <button id="promptConfirm" class="btn btn-sm btn-primary">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- TEMEL VERİ VE DEPOLAMA YÖNETİMİ ---
+
+        function getKatilimKayitlari() {
+            const kayitlarJSON = localStorage.getItem('katilimKayitlari');
+            return kayitlarJSON ? JSON.parse(kayitlarJSON) : [];
+        }
+
+        function saveMasaDuzenleri(masalar) {
+            localStorage.setItem('masaDuzenleri', JSON.stringify(masalar));
+        }
+
+        /**
+         * Masa düzenini localStorage'dan alır, yoksa varsayılan 40 masayı oluşturur.
+         */
+        function getMasaDuzenleri() {
+            const masalarJSON = localStorage.getItem('masaDuzenleri');
+            if (masalarJSON) {
+                return JSON.parse(masalarJSON);
+            }
+            
+            // Varsayılan Masaları Oluştur (40 adet 10 kişilik)
+            return createDefaultMasaDuzenleri();
+        }
+        
+        /**
+         * Varsayılan 40 masayı (10 kişilik) oluşturur.
+         */
+        function createDefaultMasaDuzenleri() {
+            const defaultMasalar = [];
+            for (let i = 1; i <= 40; i++) {
+                defaultMasalar.push({
+                    id: `masa-${i}`,
+                    adi: `Masa ${i}`,
+                    kapasite: 10,
+                    atananlar: [],
+                    isCollapsed: false 
+                });
+            }
+            return defaultMasalar;
+        }
+
+        // --- MODAL YÖNETİMİ ---
+
+        let currentPromptCallback = null;
+        let currentModalCallback = null;
+
+        /**
+         * Gelişmiş Modal Gösterme Fonksiyonu (Uyarılar ve Onaylar için)
+         */
+        function showModal(title, message, type = 'primary', callback = null, isConfirm = false) {
+            const overlay = document.getElementById('customModalOverlay');
+            const modal = document.getElementById('customModal');
+            const header = document.getElementById('modalHeader');
+            const body = document.getElementById('modalBody');
+            const confirmBtn = document.getElementById('modalConfirm');
+            const cancelBtn = document.getElementById('modalCancel');
+
+            // Stil sınıfını temizle ve ayarla
+            modal.className = `custom-modal modal-${type}`;
+            overlay.className = 'modal-overlay'; // Opaklığı sıfırla
+
+            header.textContent = title;
+            body.innerHTML = message; 
+
+            currentModalCallback = callback;
+
+            if (isConfirm) {
+                confirmBtn.textContent = 'Evet';
+                confirmBtn.className = `btn btn-sm btn-primary`;
+                cancelBtn.style.display = 'inline-block';
+                cancelBtn.textContent = 'Hayır';
+                cancelBtn.className = 'btn btn-sm btn-danger';
+            } else {
+                confirmBtn.textContent = 'Tamam';
+                confirmBtn.className = `btn btn-sm btn-primary`; 
+                cancelBtn.style.display = 'none';
+            }
+
+            // Olay Dinleyicilerini Yenile
+            confirmBtn.onclick = () => {
+                overlay.classList.remove('active');
+                modal.classList.remove('active');
+                setTimeout(() => { overlay.style.display = 'none'; }, 300);
+                if (currentModalCallback) currentModalCallback(true);
+                currentModalCallback = null;
+            };
+            cancelBtn.onclick = () => {
+                overlay.classList.remove('active');
+                modal.classList.remove('active');
+                setTimeout(() => { overlay.style.display = 'none'; }, 300);
+                if (currentModalCallback) currentModalCallback(false);
+                currentModalCallback = null;
+            };
+
+            overlay.style.display = 'flex';
+            setTimeout(() => {
+                overlay.classList.add('active');
+                modal.classList.add('active');
+            }, 10);
+        }
+
+        /**
+         * Gelişmiş Prompt Modal Gösterme Fonksiyonu (Masa Düzenleme için)
+         */
+        function showPromptModal(masaId, masaAdi, kapasite, callback) {
+            const overlay = document.getElementById('promptModalOverlay');
+            const modal = document.getElementById('promptModal');
+            const inputAdi = document.getElementById('inputMasaAdi');
+            const inputKapasite = document.getElementById('inputKapasite');
+            const confirmBtn = document.getElementById('promptConfirm');
+            const cancelBtn = document.getElementById('promptCancel');
+
+            inputAdi.value = masaAdi;
+            inputKapasite.value = kapasite;
+            document.getElementById('promptHeader').textContent = masaId ? `${masaAdi} Bilgilerini Düzenle` : "Yeni Masa Ekle"; // Dinamik Başlık
+            
+            currentPromptCallback = callback;
+
+            // Opaklık ve Transform geçişleri için
+            overlay.className = 'modal-overlay'; 
+            modal.classList.remove('active');
+
+            // Olay Dinleyicilerini Yenile
+            confirmBtn.onclick = () => {
+                const yeniAdi = inputAdi.value.trim();
+                const yeniKapasite = parseInt(inputKapasite.value);
+                
+                if (yeniAdi === "" || isNaN(yeniKapasite) || yeniKapasite <= 0) {
+                    showModal("Hata", "Lütfen geçerli bir masa adı ve pozitif bir kapasite değeri girin.", 'danger');
+                    return;
+                }
+
+                overlay.classList.remove('active');
+                modal.classList.remove('active');
+                setTimeout(() => { overlay.style.display = 'none'; }, 300);
+
+                if (currentPromptCallback) currentPromptCallback(yeniAdi, yeniKapasite);
+                currentPromptCallback = null;
+            };
+
+            cancelBtn.onclick = () => {
+                overlay.classList.remove('active');
+                modal.classList.remove('active');
+                setTimeout(() => { overlay.style.display = 'none'; }, 300);
+                currentPromptCallback = null; // Callback'i iptal et
+            };
+
+            overlay.style.display = 'flex';
+            setTimeout(() => {
+                overlay.classList.add('active');
+                modal.classList.add('active');
+            }, 10);
+        }
+
+        // --- MASA DÜZENİ YÖNETİMİ ---
+
+        let mevcutKayitlar = [];
+        let havuzdakiKayitlar = [];
+        let masaDuzenleri = [];
+        let scrollTimeout = null; 
+        const SCROLL_SPEED = 15;
+        const SCROLL_BOUNDARY = 100;
+        
+        /**
+         * Tüm veriyi yükler ve render etme fonksiyonlarını çağırır.
+         * @param {string} masaFilter Masa listesini filtrelemek için kullanılan masa adı.
+         */
+        function renderAll(masaFilter = '') {
+            mevcutKayitlar = getKatilimKayitlari();
+            masaDuzenleri = getMasaDuzenleri();
+            
+            // Atanan ID'leri bul
+            const atananIdler = new Set();
+            masaDuzenleri.forEach(masa => {
+                masa.atananlar.forEach(atanan => atananIdler.add(atanan.id));
+            });
+
+            // Havuzdaki kayıtları belirle
+            havuzdakiKayitlar = mevcutKayitlar.filter(kayit => 
+                kayit.durum === 'katilacak' && !atananIdler.has(kayit.id)
+            );
+
+            renderHavuzListesi();
+            renderMasaOzeti(); // YENİ: Masa Genel Özetini Render Et
+            populateMasaFiltreSelect(masaFilter); 
+            renderMasaListesi(masaFilter);
+        }
+        
+        // Katılımcı kaydını id'ye göre döndüren helper
+        const getParticipantRecord = (kayitId) => {
+            const idToFind = parseInt(kayitId); 
+            return mevcutKayitlar.find(k => k.id === idToFind);
+        };
+
+        // Misafir isimlerini döndüren yardımcı fonksiyon
+        const getMisafirNames = (kayitId) => {
+            const kayit = getParticipantRecord(kayitId);
+            if (!kayit) return 'Veri Yok';
+
+            if (kayit.misafirler && kayit.misafirler.length > 0) {
+                return kayit.misafirler.join(', ');
+            }
+            return 'Yalnız';
+        };
+        
+        // Plaket emojisini döndüren yardımcı fonksiyon
+        const getPlaketEmoji = (kayitId) => {
+            const kayit = getParticipantRecord(kayitId);
+            if (!kayit) return '';
+
+            const plaketDurumu = kayit.plaketDurumu;
+            
+            if (plaketDurumu && plaketDurumu !== 'Hayir' && plaketDurumu !== 'Yok') {
+                const normalizedPlaket = plaketDurumu.toUpperCase(); 
+                
+                if (normalizedPlaket.includes('35.YIL')) { 
+                    return ` 🥇`; 
+                }
+                if (normalizedPlaket.includes('30.YIL')) { 
+                    return ` 🏅`; 
+                }
+                return ` 🏅`; 
+            }
+            return '';
+        };
+
+
+        function renderHavuzListesi(filtre = '') {
+            const havuzListesi = document.getElementById('havuzListesi');
+            havuzListesi.innerHTML = '';
+            let toplamKalanKisi = 0;
+
+            const filtrelenmisHavuz = havuzdakiKayitlar.filter(kayit => 
+                (kayit.adSoyad && kayit.adSoyad.toLowerCase().includes(filtre.toLowerCase())) || 
+                (kayit.sicilNo && kayit.sicilNo.includes(filtre))
+            );
+
+            filtrelenmisHavuz.forEach(kayit => {
+                const kisiSayisi = kayit.katilimSayisi || 1;
+                toplamKalanKisi += kisiSayisi;
+                
+                // Misafir listesi
+                const misafirListesi = (kayit.misafirler && kayit.misafirler.length > 0) 
+                                      ? `<br>Misafirler: ${kayit.misafirler.join(', ')}` 
+                                      : '';
+                
+                // Plaket emojisini al ve metin ile birleştir
+                const plaketEmoji = getPlaketEmoji(kayit.id);
+                const plaketDisplay = plaketEmoji ? `${plaketEmoji} ${kayit.plaketDurumu}` : '';
+
+
+                const kart = document.createElement('div');
+                kart.className = 'katilimci-kart';
+                kart.draggable = true;
+                kart.setAttribute('data-id', kayit.id);
+                kart.setAttribute('data-kisit', kisiSayisi);
+
+                kart.innerHTML = `
+                    <div class="kart-baslik">
+                        <strong>${kayit.adSoyad}</strong>
+                        <span class="katilimci-sayi">${kisiSayisi} Kişi</span>
+                    </div>
+                    <div class="katilimci-detay">
+                        Sicil No: ${kayit.sicilNo || 'Belirtilmemiş'} ${plaketDisplay}
+                        ${misafirListesi}
+                    </div>
+                `;
+                kart.addEventListener('dragstart', dragStart);
+                havuzListesi.appendChild(kart);
+            });
+
+            document.getElementById('havuzKalanKisi').textContent = `(Kalan: ${toplamKalanKisi} Kişi)`;
+        }
+        
+        /**
+         * GÜNCELLENDİ: Havuz panelindeki masa genel özetini hesaplar ve render eder.
+         */
+        function renderMasaOzeti() {
+            const masaOzetiDiv = document.getElementById('masaOzeti');
+            let totalAssignedPeople = 0;
+            let totalCapacity = 0;
+            const totalTableCount = masaDuzenleri.length; // Toplam Masa Sayısı
+
+            masaDuzenleri.forEach(masa => {
+                const doluKoltuk = masa.atananlar.reduce((sum, item) => sum + item.kisiSayisi, 0);
+                totalAssignedPeople += doluKoltuk;
+                totalCapacity += masa.kapasite;
+            });
+
+            const remainingCapacity = totalCapacity - totalAssignedPeople;
+            
+            // Renk kodlaması (Kalan kontenjan için)
+            let remainingCapacityColor = '#004085'; 
+            if (remainingCapacity < 0) {
+                 remainingCapacityColor = '#dc3545'; // Kırmızı (Aşım)
+            } else if (remainingCapacity === 0) {
+                 remainingCapacityColor = '#ffc107'; // Sarı (Tam Dolu)
+            } else {
+                 remainingCapacityColor = '#28a745'; // Yeşil (Boş Var)
+            }
+
+            // Yeni İstenen Yapı
+            masaOzetiDiv.innerHTML = `
+                <span style="font-weight: bold;">Genel Özet:</span>
+                <br>Toplam Masa Sayısı: <strong>${totalTableCount}</strong>
+                <br>Toplam Kontenjanı: <strong style="color: #28a745;">${totalCapacity}</strong>
+                <br>Masa Ataması Yapılan Kişi Sayısı: <strong style="color: #dc3545;">${totalAssignedPeople}</strong>
+                <br>Kalan Kontenjan: <strong style="color: ${remainingCapacityColor};">${remainingCapacity}</strong>
+            `;
+        }
+
+        function getDolulukSinifi(dolu, kapasite) {
+            const oran = (dolu / kapasite) * 100;
+            if (oran > 100) return 'doluluk-ustu';
+            if (oran > 75) return 'doluluk-100';
+            if (oran > 50) return 'doluluk-75';
+            if (oran > 25) return 'doluluk-50';
+            if (oran > 0) return 'doluluk-25';
+            return 'doluluk-0';
+        }
+        
+        /**
+         * Masa filtreleme select menüsünü doldurur ve seçili değeri ayarlar.
+         * @param {string} currentFilter Seçili masa adı.
+         */
+        function populateMasaFiltreSelect(currentFilter) {
+            const selectElement = document.getElementById('masaFiltreSelect');
+            selectElement.innerHTML = ''; // Önceki seçenekleri temizle
+
+            // 1. Varsayılan (Tüm Masalar) seçeneği
+            const allOption = document.createElement('option');
+            allOption.value = '';
+            allOption.textContent = 'Tüm Masalar';
+            selectElement.appendChild(allOption);
+            
+            // 2. Masa adlarını ekle
+            masaDuzenleri.forEach(masa => {
+                const option = document.createElement('option');
+                option.value = masa.adi;
+                option.textContent = masa.adi;
+                selectElement.appendChild(option);
+            });
+            
+            // 3. Mevcut filtreyi seçili yap
+            selectElement.value = currentFilter;
+
+            // Olay dinleyicisini bir kez bağla
+            selectElement.onchange = (e) => {
+                renderMasaListesi(e.target.value);
+            };
+        }
+
+
+        /**
+         * Masa listesini render eder ve filtre uygular.
+         * @param {string} filtre Masa adı ile filtrelemek için kullanılan string.
+         */
+        function renderMasaListesi(filtre = '') {
+            const masaListesiDiv = document.getElementById('masaListesi');
+            masaListesiDiv.innerHTML = '';
+
+            const filtrelenmisMasalar = masaDuzenleri.filter(masa => 
+                filtre === '' || masa.adi === filtre
+            );
+            
+            // Filtreleme yapıldıysa (ve tüm masalar seçilmediyse), sadece filtrelenenleri gösterir.
+            const masalarToRender = filtre === '' ? masaDuzenleri : filtrelenmisMasalar;
+
+            masalarToRender.forEach(masa => {
+                const doluKoltuk = masa.atananlar.reduce((sum, item) => sum + item.kisiSayisi, 0);
+                const kalanKoltuk = masa.kapasite - doluKoltuk;
+                const kapasiteSinif = kalanKoltuk < 0 ? 'masa-kapasite dolu' : 'masa-kapasite';
+                const dolulukSinifi = getDolulukSinifi(doluKoltuk, masa.kapasite); 
+                
+                // Doluluk Yüzdesi ve Renk Hesaplama (Silindir için)
+                const oran = masa.kapasite > 0 ? Math.min(100, (doluKoltuk / masa.kapasite) * 100) : 0;
+                let fillHeight = `${oran}%`;
+                let fillColor = '#4CAF50'; 
+
+                if (oran > 50 && oran < 100) {
+                    fillColor = '#FFC107'; 
+                } else if (oran >= 100) {
+                    fillColor = '#DC3545'; 
+                    fillHeight = '100%'; 
+                }
+
+                const masaDiv = document.createElement('div');
+                
+                let classNames = `masa ${dolulukSinifi} ${masa.isCollapsed ? 'collapsed' : ''}`;
+                masaDiv.className = classNames;
+
+                masaDiv.id = masa.id;
+
+                // Toggle butonu için ikon seçimi: Kapalıysa açma ikonu (Aşağı 🔽), Açıksa kapatma ikonu (Yukarı 🔼)
+                const toggleIcon = masa.isCollapsed ? '🔽' : '🔼';
+
+                masaDiv.innerHTML = `
+                    <div class="masa-header">
+                        <div style="display: flex; align-items: center;">
+                            <button class="toggle-btn" onclick="toggleMasaContent('${masa.id}')" title="${masa.isCollapsed ? 'Masayı Genişlet' : 'Masayı Daralt'}">${toggleIcon}</button>
+                            <div class="masa-adi-container"> 
+                                <span class="masa-adi" onclick="duzenleMasaBilgisi('${masa.id}')">${masa.adi}</span>
+                                <div class="capacity-meter" title="Doluluk Oranı: %${Math.round(oran)}">
+                                    <div class="meter-fill" style="height: ${fillHeight}; background-color: ${fillColor};"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="${kapasiteSinif}">${doluKoltuk}/${masa.kapasite} (${kalanKoltuk} boş)</span>
+                            <button class="btn btn-sm btn-danger sil-btn" onclick="silMasa('${masa.id}')" title="Masayı Sil">X</button>
+                        </div>
+                    </div>
+                    <div class="atananlar-listesi" id="list-${masa.id}">
+                    </div>
+                `;
+                
+                // Atananlar listesi içerisindeki elemanları oluştur ve olay dinleyicilerini ekle
+                const atananlarListesiDiv = masaDiv.querySelector('.atananlar-listesi');
+
+                masa.atananlar.forEach(atanan => {
+                    const misafirlerDisplay = getMisafirNames(atanan.id);
+                    const kisiSayisiText = `${atanan.kisiSayisi} Kişi`;
+                    const plaketEmoji = getPlaketEmoji(atanan.id); 
+
+                    const atananDiv = document.createElement('div');
+                    atananDiv.className = 'atama-yapilmis';
+                    atananDiv.draggable = true;
+                    atananDiv.setAttribute('data-id', atanan.id);
+                    atananDiv.setAttribute('data-kisit', atanan.kisiSayisi);
+                    atananDiv.setAttribute('data-masa-id', masa.id);
+
+                    atananDiv.innerHTML = `
+                        <span>
+                            <strong>${atanan.adSoyad}</strong> ${plaketEmoji} 
+                            <small style="color:#6c757d;">(${misafirlerDisplay} - </small>
+                            <strong style="color: black;">${kisiSayisiText}</strong>
+                            <small style="color:#6c757d;">)</small>
+                        </span>
+                    `;
+                    
+                    atananDiv.addEventListener('dragstart', dragStart);
+                    
+                    atananlarListesiDiv.appendChild(atananDiv);
+                });
+
+
+                masaDiv.addEventListener('dragover', dragOver);
+                masaDiv.addEventListener('dragleave', dragLeave);
+                masaDiv.addEventListener('drop', drop);
+                masaListesiDiv.appendChild(masaDiv);
+            });
+        }
+        
+        // Masa İçeriğini Bireysel Olarak Daraltma/Genişletme
+        function toggleMasaContent(masaId) {
+            const masa = masaDuzenleri.find(m => m.id === masaId);
+            if (!masa) return;
+
+            masa.isCollapsed = !masa.isCollapsed; // Masa durumunu tersine çevir
+
+            saveMasaDuzenleri(masaDuzenleri); 
+            
+            // Sadece ilgili masanın DOM elemanını güncelleyerek daha hızlı tepki ver
+            const masaDiv = document.getElementById(masaId);
+            if(masaDiv) {
+                if(masa.isCollapsed) {
+                    masaDiv.classList.add('collapsed');
+                    masaDiv.querySelector('.toggle-btn').innerHTML = '🔽';
+                    masaDiv.querySelector('.toggle-btn').title = 'Masayı Genişlet';
+                } else {
+                    masaDiv.classList.remove('collapsed');
+                    masaDiv.querySelector('.toggle-btn').innerHTML = '🔼';
+                    masaDiv.querySelector('.toggle-btn').title = 'Masayı Daralt';
+                }
+            }
+        }
+        
+        // SADECE TEK MASA BİLGİSİ DÜZENLEME Fonksiyonu
+        function duzenleMasaBilgisi(masaId) {
+            const masa = masaDuzenleri.find(m => m.id === masaId);
+            if (!masa) return;
+
+            showPromptModal(masaId, masa.adi, masa.kapasite, (yeniMasaAdi, yeniKapasite) => {
+                
+                // 1. ANA MASA KAPASİTE KONTROLÜ
+                const mevcutDoluKoltukAna = masa.atananlar.reduce((sum, item) => sum + item.kisiSayisi, 0);
+                if (yeniKapasite < mevcutDoluKoltukAna) {
+                    showModal("Kapasite Hatası", 
+                            `Masa **${masa.adi}** şu anda **${mevcutDoluKoltukAna}** kişi içeriyor. Yeni kapasite (**${yeniKapasite}**) mevcut kişiden az olamaz. İşlem iptal edildi.`, 
+                            'danger');
+                    return; 
+                }
+
+                // 2. SADECE ANA MASA GÜNCELLEMESİ
+                masa.adi = yeniMasaAdi; 
+                masa.kapasite = yeniKapasite;
+                
+                // 3. KAYDET ve RENDER
+                saveMasaDuzenleri(masaDuzenleri);
+                renderAll(document.getElementById('masaFiltreSelect').value); // Güncel filtre ile render
+            });
+        }
+
+        function yeniMasaEkle() {
+             // Yeni masa eklemede masaId null olarak geçer
+            showPromptModal(null, `Masa ${masaDuzenleri.length + 1}`, 10, (yeniMasaAdi, yeniMasaKapasite) => {
+                const yeniMasa = {
+                    id: `masa-${Date.now()}`, 
+                    adi: yeniMasaAdi,
+                    kapasite: yeniMasaKapasite,
+                    atananlar: [],
+                    isCollapsed: false 
+                };
+                masaDuzenleri.push(yeniMasa);
+                saveMasaDuzenleri(masaDuzenleri);
+                renderAll(document.getElementById('masaFiltreSelect').value); // Güncel filtre ile render
+                showModal("Başarılı", `**${yeniMasaAdi}** masası (**${yeniMasaKapasite}** kişilik) başarıyla eklendi.`, 'success');
+            });
+        }
+        
+        /**
+         * Tüm masaları siler, kişileri havuza atar ve varsayılan masaları yeniden oluşturur.
+         */
+        function sifirlaMasaDuzenini() {
+             showModal("Masa Düzenini Sıfırlama", 
+                      "Mevcut tüm masaları ve atamaları silmek, kişileri havuza atmak ve **40 adet 10 kişilik varsayılan masayı** yeniden oluşturmak istediğinizden emin misiniz?", 
+                      'danger', 
+                      (result) => {
+                if (result) {
+                    // 1. Yeni varsayılan masaları oluştur
+                    const yeniMasalar = createDefaultMasaDuzenleri();
+                    
+                    // 2. Local Storage'a kaydet
+                    saveMasaDuzenleri(yeniMasalar);
+                    
+                    // 3. Render et (Kişiler otomatik olarak havuza dönecektir)
+                    renderAll(''); 
+                    
+                    showModal("Başarılı", "Masa düzeni başarıyla sıfırlandı. Tüm masalar silindi ve 40 adet 10 kişilik masa yeniden oluşturuldu. Tüm atanan kişiler havuza geri döndü.", 'success');
+                }
+            }, true); // isConfirm = true
+        }
+
+
+        // --- DRAG & DROP İŞLEMLERİ ---
+        
+        function scrollOnDrag(e) {
+            if (scrollTimeout) {
+                clearTimeout(scrollTimeout);
+                scrollTimeout = null;
+            }
+
+            if (e.clientY > (window.innerHeight - SCROLL_BOUNDARY)) {
+                scrollTimeout = setTimeout(() => {
+                    window.scrollBy(0, SCROLL_SPEED);
+                    scrollOnDrag(e); 
+                }, 20);
+            } 
+            else if (e.clientY < SCROLL_BOUNDARY) {
+                scrollTimeout = setTimeout(() => {
+                    window.scrollBy(0, -SCROLL_SPEED);
+                    scrollOnDrag(e); 
+                }, 20);
+            }
+        }
+
+        function dragStart(e) {
+            let targetElement = e.target.closest('.katilimci-kart');
+            if (!targetElement) {
+                targetElement = e.target.closest('.atama-yapilmis');
+            }
+
+            if (!targetElement) return;
+
+            const isAssigned = targetElement.classList.contains('atama-yapilmis');
+            const sourceMasaId = isAssigned ? targetElement.getAttribute('data-masa-id') : null; 
+            
+            e.dataTransfer.setData('text/plain', JSON.stringify({
+                id: targetElement.getAttribute('data-id'),
+                kisiSayisi: targetElement.getAttribute('data-kisit'),
+                sourceMasaId: sourceMasaId 
+            }));
+            targetElement.classList.add('dragging');
+
+            document.addEventListener('dragover', scrollOnDrag);
+        }
+        
+        function dragEnd(e) {
+            // Sürüklenen öğeden .dragging sınıfını kaldır
+            if (e.target.classList.contains('katilimci-kart') || e.target.closest('.atama-yapilmis')) {
+                e.target.classList.remove('dragging');
+                const assignedCard = e.target.closest('.atama-yapilmis');
+                if (assignedCard) {
+                    assignedCard.classList.remove('dragging');
+                }
+            }
+             
+            if (scrollTimeout) {
+                clearTimeout(scrollTimeout);
+                scrollTimeout = null;
+            }
+            document.removeEventListener('dragover', scrollOnDrag);
+            // Tüm masa drag-over işaretlerini temizle
+            document.querySelectorAll('.masa.drag-over').forEach(el => el.classList.remove('drag-over'));
+        }
+        
+        function dragOver(e) {
+            e.preventDefault(); 
+            e.currentTarget.classList.add('drag-over');
+        }
+
+        function dragLeave(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+
+
+        /**
+         * Masaya katılımcı bırakma işlemini yönetir (Havuzdan veya başka bir masadan).
+         */
+        function drop(e) {
+            e.preventDefault();
+            
+            const targetMasaDiv = e.currentTarget;
+            targetMasaDiv.classList.remove('drag-over');
+
+            const transferData = JSON.parse(e.dataTransfer.getData('text/plain'));
+            const kayitId = parseInt(transferData.id);
+            const kisiSayisi = parseInt(transferData.kisiSayisi);
+            const sourceMasaId = transferData.sourceMasaId; 
+            const targetMasaId = targetMasaDiv.id;
+
+            const targetMasa = masaDuzenleri.find(m => m.id === targetMasaId);
+            const kayit = mevcutKayitlar.find(k => k.id === kayitId);
+
+            if (!targetMasa || !kayit) return;
+
+
+            // Eğer kaynak masa hedef masaya eşitse, zaten atanmış demektir. Sadece çık.
+            if (sourceMasaId === targetMasaId) {
+                return;
+            }
+
+            // Masadan masaya taşıma deniyorsa, önce eski masadan çıkar.
+            if (sourceMasaId) {
+                const sourceMasa = masaDuzenleri.find(m => m.id === sourceMasaId);
+                if (sourceMasa) {
+                    // Kaynak masadan kaydı sil
+                    sourceMasa.atananlar = sourceMasa.atananlar.filter(atanan => atanan.id !== kayitId);
+                }
+            }
+
+            // Mevcut dolu koltuk sayısını hesapla
+            let doluKoltuk = targetMasa.atananlar.reduce((sum, item) => sum + item.kisiSayisi, 0);
+
+            // Kapasite Kontrolü (Yeni ekleme için)
+            const yeniDoluKoltuk = doluKoltuk + kisiSayisi;
+            
+            if (yeniDoluKoltuk > targetMasa.kapasite) {
+                // Kapasite Aşıldı: Rollback ve uyarı
+                
+                showModal("Kapasite Aşımı Engellendi", 
+                        `**${targetMasa.adi}** masasında yer kalmadı. Kapasite ${targetMasa.kapasite} kişi olup, bu eklemeden sonra toplam kişi sayısı **${yeniDoluKoltuk}** olacaktı.`, 
+                        'danger');
+                
+                // Eğer masadan masaya taşıma denendiyse, kaydı geri kaynak masaya ekle (Rollback)
+                if (sourceMasaId) { 
+                    const sourceMasa = masaDuzenleri.find(m => m.id === sourceMasaId);
+                    if(sourceMasa && !sourceMasa.atananlar.some(a => a.id === kayitId)) {
+                        sourceMasa.atananlar.push({
+                            id: kayit.id,
+                            adSoyad: kayit.adSoyad,
+                            kisiSayisi: kisiSayisi
+                        });
+                    }
+                }
+                
+                // Durumu kaydet ve yeniden çiz
+                saveMasaDuzenleri(masaDuzenleri); 
+                renderAll(document.getElementById('masaFiltreSelect').value); 
+                return; // İşlemi sonlandır
+            }
+            
+            // Hedef Masaya Ekleme
+            const yeniAtanan = {
+                id: kayit.id,
+                adSoyad: kayit.adSoyad,
+                kisiSayisi: kisiSayisi
+            };
+            
+            // Eğer hedef masada zaten yoksa en sona ekle 
+            if (!targetMasa.atananlar.some(a => a.id === kayitId)) {
+                targetMasa.atananlar.push(yeniAtanan);
+            }
+
+            // Otomatik kaydet ve yeniden çiz
+            saveMasaDuzenleri(masaDuzenleri);
+            renderAll(document.getElementById('masaFiltreSelect').value); 
+        }
+        
+        // Masadan Havuza Sürüklemeyi Destekleyen Drop Fonksiyonu (Havuz üzerine bırakma)
+        function dropToHavuz(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+
+            const transferData = JSON.parse(e.dataTransfer.getData('text/plain'));
+            const kayitId = parseInt(transferData.id);
+            const sourceMasaId = transferData.sourceMasaId; 
+
+            // Sadece masadan gelen bir kaydı havuza geri göndermeliyiz.
+            if (sourceMasaId) {
+                const sourceMasa = masaDuzenleri.find(m => m.id === sourceMasaId);
+                if (sourceMasa) {
+                    // Kaynak masadan kaydı sil
+                    sourceMasa.atananlar = sourceMasa.atananlar.filter(atanan => atanan.id !== kayitId);
+                    
+                    // Otomatik kaydet ve yeniden çiz
+                    saveMasaDuzenleri(masaDuzenleri);
+                    renderAll(document.getElementById('masaFiltreSelect').value); 
+                }
+            }
+        }
+
+        function silMasa(masaId) {
+            showModal("Onay Gerekli", "Bu masayı silmek istediğinize emin misiniz? Atanan tüm kişiler havuza geri dönecektir.", 'danger', (result) => {
+                if (result) {
+                    masaDuzenleri = masaDuzenleri.filter(m => m.id !== masaId);
+                    saveMasaDuzenleri(masaDuzenleri);
+                    renderAll(document.getElementById('masaFiltreSelect').value); 
+                    showModal("Başarılı", "Masa başarıyla silindi ve atanan kişiler havuza döndürüldü.", 'success');
+                }
+            }, true); // isConfirm = true
+        }
+
+
+        // --- OLAY DİNLEYİCİLERİ VE BAŞLATMA ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // İlk yüklemede filtre olmadan render et
+            renderAll(''); 
+
+            // Havuz alanına drop (bırakma) olaylarını bağlama
+            const havuzDiv = document.getElementById('katilimciHavuzu');
+            havuzDiv.addEventListener('dragover', dragOver);
+            havuzDiv.addEventListener('dragleave', dragLeave);
+            havuzDiv.addEventListener('drop', dropToHavuz);
+
+            document.getElementById('yeniMasaEkleBtn').addEventListener('click', yeniMasaEkle);
+            document.getElementById('sifirlaMasaDuzeniniBtn').addEventListener('click', sifirlaMasaDuzenini);
+            
+            // Havuz arama dinleyicisi
+            document.getElementById('havuzArama').addEventListener('input', (e) => {
+                renderHavuzListesi(e.target.value);
+            });
+
+            document.addEventListener('dragend', dragEnd);
+        });
+
+    </script>
+</body>
+</html>
