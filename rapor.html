@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katılım Raporlama Ekranı - Sayfa 2</title>
+    <style>
+        /* Genel Stil ve Reset (Tema Korundu) */
+        body { font-family: 'Roboto', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #333; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; background: #ffffff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
+        h1 { color: #004085; text-align: center; margin-bottom: 20px; font-weight: 400; }
+
+        /* İstatistik Paneli */
+        .stats-panel { 
+            display: flex; 
+            justify-content: space-between; 
+            gap: 10px; 
+            margin-bottom: 15px; 
+            flex-wrap: wrap; 
+        }
+        .stat-card { 
+            background-color: #f7faff; 
+            padding: 10px 12px; 
+            border-radius: 8px; 
+            flex: 1; 
+            min-width: 120px; 
+            text-align: center; 
+            border: 1px solid #e9ecef; 
+            border-left: 5px solid #007bff; 
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); 
+            transition: all 0.2s ease; 
+        }
+        .stat-card:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08); 
+            transform: translateY(-2px); 
+        }
+        .stat-card h4 { 
+            margin: 0 0 4px 0; 
+            color: #6c757d; 
+            font-size: 0.8em; 
+            font-weight: 500; 
+            white-space: nowrap; 
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .stat-card p { 
+            margin: 0; 
+            font-size: 1.4em; 
+            font-weight: 700; 
+            color: #007bff; 
+        }
+        
+        /* Tema Renkleri */
+        .stat-card.red { border-left-color: #dc3545; background-color: #fff6f7; }
+        .stat-card.red p { color: #dc3545; }
+        .stat-card.green { border-left-color: #28a745; background-color: #f6fff8; }
+        .stat-card.green p { color: #28a745; }
+        .stat-card.yellow { border-left-color: #ffc107; background-color: #fffbf0; }
+        .stat-card.yellow p { color: #856404; }
+        .stat-card.grey { border-left-color: #6c757d; background-color: #f9f9fa; }
+        .stat-card.grey p { color: #6c757d; }
+        .stat-card.info { border-left-color: #17a2b8; background-color: #f6faff; }
+        .stat-card.info p { color: #17a2b8; }
+        .stat-card.success-dark { border-left-color: #20c997; background-color: #f6fffa; }
+        .stat-card.success-dark p { color: #20c997; }
+
+        /* Filtreleme ve Arama Alanı */
+        .filter-controls { display: flex; gap: 15px; margin-bottom: 25px; align-items: center; }
+        .filter-controls input, .filter-controls select { padding: 10px; border: 1px solid #ced4da; border-radius: 6px; box-sizing: border-box; }
+        .filter-controls button { padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; transition: background-color 0.3s; }
+        #search-input { flex-grow: 1; }
+        #csv-button { background-color: #ffc107; color: #343a40; }
+        #csv-button:hover { background-color: #e0a800; }
+        
+        /* Yeni Sıfırlama Butonu Stili */
+        #reset-all-button {
+            background-color: #dc3545;
+            color: white;
+            margin-left: 15px;
+        }
+        #reset-all-button:hover {
+            background-color: #c82333;
+        }
+
+        /* Tablo Stili */
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .data-table th, .data-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #dee2e6; vertical-align: top; }
+        .data-table th { background-color: #f8f9fa; color: #495057; font-weight: 600; font-size: 0.9em; text-transform: uppercase; }
+
+        /* Tabloya Zebra-Striping (Satır Renklendirme) */
+        .data-table tr.main-row:nth-child(even) { 
+            background-color: #fcfcfc; 
+        }
+        .data-table tr.main-row:hover { 
+            background-color: #e9ecef; 
+            cursor: pointer;
+        }
+        .data-table td { font-size: 0.95em; }
+        
+        /* Misafirlerin Alt Görünümü için Stil */
+        .guest-info { 
+            font-size: 0.8em; 
+            color: #6c757d; 
+            margin-top: 2px; 
+            line-height: 1.2; 
+            display: block;
+            font-style: italic; 
+            padding-top: 2px;
+        }
+        
+        /* Not Alanı Stili */
+        .note-info { 
+            font-size: 0.85em; 
+            color: #495057; 
+            line-height: 1.3;
+            word-wrap: break-word; 
+            max-width: 200px; 
+            display: block;
+        }
+
+        /* Detay Butonu */
+        .toggle-btn {
+            background-color: #17a2b8;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+            transition: background-color 0.3s;
+            font-weight: 600;
+        }
+        .toggle-btn:hover {
+            background-color: #117a8b;
+        }
+        .toggle-btn.active {
+            background-color: #6c757d;
+        }
+
+        /* Detay Satırı Stili */
+        .detail-row td {
+            padding: 0; 
+            border-bottom: 1px dashed #dee2e6; 
+        }
+        .detail-row .detail-content {
+            background-color: #f9fbfd; 
+            padding: 15px;
+            border-left: 5px solid #007bff;
+            display: flex;
+            gap: 40px;
+            font-size: 0.9em;
+            color: #495057;
+        }
+        .detail-item strong {
+            display: block;
+            margin-bottom: 3px;
+            color: #343a40;
+            font-weight: 600;
+        }
+        
+        /* Durum Etiketleri */
+        .status-badge { 
+            padding: 5px 10px; 
+            border-radius: 5px; 
+            font-weight: 600; 
+            font-size: 0.85em; 
+            display: inline-block;
+            min-width: 80px;
+            text-align: center;
+        }
+        .status-katilacak { background-color: #c3e6cb; color: #155724; }
+        .status-katilmayacak { background-color: #f5c6cb; color: #721c24; }
+        .status-belirsiz { background-color: #ffeeba; color: #856404; }
+        .status-ulasilamadi { background-color: #e9ecef; color: #495057; }
+        
+        /* İşlem Butonları */
+        .edit-btn { background-color: #007bff; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8em; transition: background-color 0.3s; margin-right: 5px;}
+        .edit-btn:hover { background-color: #0056b3; }
+
+
+        /* YENİ MODAL STİLLERİ (Genişletildi) */
+        .modal-overlay {
+            display: none; 
+            position: fixed;
+            z-index: 1000; 
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6); /* Daha belirgin gölge */
+            padding: 20px 0; /* İçeriğin kayması için padding eklendi */
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto; /* Ortalamak için margin azaltıldı */
+            padding: 30px;
+            border: 1px solid #888;
+            width: 95%; 
+            max-width: 700px; /* Daha geniş hale getirildi */
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close-btn:hover, .close-btn:focus {
+            color: #000;
+            text-decoration: none;
+        }
+        .modal-form-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .modal-form-group {
+            flex-basis: calc(50% - 7.5px);
+        }
+        .modal-form-group.full-width {
+            flex-basis: 100%;
+        }
+        .modal-form-group.full-width-sm { 
+            flex-basis: 100%;
+        }
+        .modal-content label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #495057;
+        }
+        #modal-durum, #modal-katilimSayisi, #modal-not, 
+        #modal-gsm, #modal-plaketDurumu, #modal-ulasimIli, #modal-konaklamaSayisi {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        .modal-save-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            margin-top: 20px;
+            width: 100%;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        .modal-save-btn:hover {
+            background-color: #1e7e34;
+        }
+        .modal-hint {
+            font-size: 0.85em;
+            color: #6c757d;
+            text-align: center;
+            margin-top: 15px;
+        }
+        
+        .masa-adi-display {
+            font-weight: 600; 
+            color: #004085;
+            font-size: 0.9em;
+        }
+        .masa-adi-display.not-assigned {
+            color: #dc3545;
+        }
+        
+        .radio-group { 
+            display: flex; 
+            gap: 20px; 
+            align-items: center; 
+            margin-top: 5px; 
+        }
+        .radio-group label {
+             font-weight: normal; 
+             margin-bottom: 0;
+             cursor: pointer;
+        }
+        
+        #misafir-alanlari-container {
+            border: 1px solid #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .misafir-input-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .misafir-input-item label {
+            min-width: 150px;
+            font-weight: 400;
+        }
+        .misafir-input-item input {
+            flex-grow: 1;
+        }
+        .misafir-count-info {
+            color: #007bff;
+            font-weight: 600;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Katılımcı Kayıt Durumu ve Raporlama</h1>
+
+        <div class="stats-panel">
+            <div class="stat-card">
+                <h4>👤 Toplam Kayıt (Üye)</h4>
+                <p id="stat-total-records">0</p>
+            </div>
+            <div class="stat-card green">
+                <h4>✅ Katılacak Üye</h4>
+                <p id="stat-attending-members">0</p>
+            </div>
+            <div class="stat-card yellow">
+                <h4>❓ Belirsiz / Geri Dönüş</h4>
+                <p id="stat-uncertain">0</p>
+            </div>
+            <div class="stat-card red">
+                <h4>❌ Katılmayacak Üye</h4>
+                <p id="stat-not-attending">0</p>
+            </div>
+            <div class="stat-card grey">
+                <h4>🚫 Ulaşılamayan Üye</h4>
+                <p id="stat-unreachable">0</p>
+            </div>
+        </div>
+
+        <div class="stats-panel" style="margin-bottom: 30px;">
+            <div class="stat-card green">
+                <h4>👥 Toplam Katılımcı (Kişi)</h4>
+                <p id="stat-total-guests">0</p>
+            </div>
+            <div class="stat-card info">
+                <h4>👨‍👩‍👧 Misafir Sayısı (Kişi)</h4>
+                <p id="stat-total-misafir">0</p>
+            </div>
+            <div class="stat-card success-dark">
+                <h4>🏅 30. Yıl Plaket</h4>
+                <p id="stat-plaque-30">0</p>
+            </div>
+            <div class="stat-card info">
+                <h4>🥇 35. Yıl Plaket</h4>
+                <p id="stat-plaque-35">0</p>
+            </div>
+            <div class="stat-card red">
+                <h4>🚌 Ulaşım İsteyenler (Üye)</h4>
+                <p id="stat-transport-needed">0</p>
+            </div>
+            <div class="stat-card red">
+                <h4>🛌 Konaklama İsteyenler (Kişi)</h4>
+                <p id="stat-accommodation-needed">0</p>
+            </div>
+        </div>
+        
+        <div class="filter-controls">
+            <input type="text" id="search-input" placeholder="Ad Soyad veya Sicil No ile arama yapın..." onkeyup="filtrele()">
+            
+            <select id="filter-status" onchange="filtrele()">
+                <option value="all">Tüm Durumlar</option>
+                <option value="katilacak">✅ Katılacaklar</option>
+                <option value="katilmayacak">❌ Katılmayacaklar</option>
+                <option value="belirsiz">❓ Belirsizler</option>
+                <option value="ulasilamadi">🚫 Ulaşılamayanlar</option>
+            </select>
+
+            <select id="filter-plaque" onchange="filtrele()">
+                <option value="all">Tüm Plaket Durumları</option>
+                <option value="30.Yil">🏅 30. Yıl Plaket</option>
+                <option value="35.Yil">🏅 35. Yıl Plaket</option>
+                <option value="Hayir">Plaket Alan Değil</option>
+            </select>
+
+            <select id="filter-needs" onchange="filtrele()">
+                <option value="all">Tüm İhtiyaçlar</option>
+                <option value="ulasim">🚌 Ulaşım İsteyenler</option>
+                <option value="konaklama">🛌 Konaklama İsteyenler</option>
+            </select>
+
+            <button id="csv-button" onclick="exportToCSV()">💾 Filtrelenmiş Veriyi İndir (CSV)</button>
+            
+            <button id="reset-all-button" onclick="sifirlaVeSil()">🚨 Tüm Veriyi Sıfırla (Şifreli)</button>
+        </div>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>Sicil No</th>
+                    <th>Durum</th>
+                    <th>Kişi Sayısı</th>
+                    <th>🍽️ Masa Adı</th>
+                    <th>Plaket</th>
+                    <th>Notlar</th>
+                    <th>Detay</th> 
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody id="katilim-listesi">
+                </tbody>
+        </table>
+
+    </div>
+
+    <div id="editModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeEditModal()">&times;</span>
+            <h2 id="modal-title">Kaydı Tamamen Düzenle:</h2>
+            <input type="hidden" id="modal-record-id">
+            
+            <div class="modal-form-grid" id="main-form-fields">
+                <div class="modal-form-group">
+                    <label for="modal-durum">Durum:</label>
+                    <select id="modal-durum" onchange="durumDegisti()">
+                        <option value="katilacak">✅ Katılacak</option>
+                        <option value="katilmayacak">❌ Katılmayacak</option>
+                        <option value="belirsiz">❓ Belirsiz</option>
+                        <option value="ulasilamadi">🚫 Ulaşılamadı</option>
+                    </select>
+                </div>
+                <div class="modal-form-group">
+                    <label for="modal-katilimSayisi">Katılımcı Kişi Sayısı:</label>
+                    <input type="number" id="modal-katilimSayisi" min="1" max="10">
+                </div>
+                
+                <div class="modal-form-group">
+                    <label for="modal-gsm">📞 GSM (5xx xxx xx xx):</label>
+                    <input type="text" id="modal-gsm" placeholder="5xx xxx xx xx">
+                </div>
+                <div class="modal-form-group">
+                    <label for="modal-plaketDurumu">🏅 Plaket Durumu:</label>
+                    <select id="modal-plaketDurumu">
+                        <option value="Hayir">İstemiyor / Hakkı Yok</option>
+                        <option value="30.Yil">🏅 30. Yıl Plaket</option>
+                        <option value="35.Yil">🥇 35. Yıl Plaket</option>
+                    </select>
+                </div>
+
+                <div class="modal-form-group full-width-sm">
+                    <label>🚌 Ulaşım İhtiyacı:</label>
+                    <div class="radio-group">
+                        <input type="radio" name="modal-ulasim" id="modal-ulasim-evet" value="Evet" onclick="ulasimGosterGizle(true)">
+                        <label for="modal-ulasim-evet">Evet</label>
+                        <input type="radio" name="modal-ulasim" id="modal-ulasim-hayir" value="Hayir" onclick="ulasimGosterGizle(false)">
+                        <label for="modal-ulasim-hayir">Hayır</label>
+                    </div>
+                </div>
+
+                <div class="modal-form-group full-width-sm" id="ulasim-il-group" style="display: none;">
+                    <label for="modal-ulasimIli">Ulaşım Gidiş Yeri (İl/İlçe):</label>
+                    <input type="text" id="modal-ulasimIli" placeholder="Örn: Ankara">
+                </div>
+
+                <div class="modal-form-group full-width-sm">
+                    <label>🛌 Konaklama İhtiyacı:</label>
+                    <div class="radio-group">
+                        <input type="radio" name="modal-konaklama" id="modal-konaklama-evet" value="Evet" onclick="konaklamaGosterGizle(true)">
+                        <label for="modal-konaklama-evet">Evet</label>
+                        <input type="radio" name="modal-konaklama" id="modal-konaklama-hayir" value="Hayir" onclick="konaklamaGosterGizle(false)">
+                        <label for="modal-konaklama-hayir">Hayır</label>
+                    </div>
+                </div>
+
+                <div class="modal-form-group full-width-sm" id="konaklama-sayisi-group" style="display: none;">
+                    <label for="modal-konaklamaSayisi">Konaklama Kişi Sayısı:</label>
+                    <input type="number" id="modal-konaklamaSayisi" min="1" max="10">
+                </div>
+            </div>
+            
+            <div id="misafir-alanlari-container">
+                <h3>👨‍👩‍👧 Misafir İsimleri: <span class="misafir-count-info"></span></h3>
+                <div id="misafir-input-list">
+                    </div>
+            </div>
+
+            <div class="modal-form-group full-width" style="margin-top: 20px;">
+                <label for="modal-not">📝 Ek Not:</label>
+                <textarea id="modal-not" rows="3"></textarea>
+            </div>
+
+            <button id="modal-save-btn" class="modal-save-btn" onclick="saveInPlaceUpdate()">Kaydı Tamamen Güncelle</button>
+            <p class="modal-hint">📝 **Not:** Güncellediğiniz veriler, ana kayıt (kayit.html) sayfasını da otomatik olarak güncelleyecektir.</p>
+
+        </div>
+    </div>
+    <script>
+        
+        const initialRecords = [
+            { id: 1, adSoyad: "Ayşe Yılmaz", sicilNo: "67890", gsm: "5449998877", durum: "katilacak", katilimSayisi: 2, plaketDurumu: "30.Yil", ulasim: "Evet", ulasimIli: "Il-A", konaklama: "Evet", konaklamaSayisi: 2, not: "Misafir eşi", misafirler: ["Eşi"] },
+            { id: 2, adSoyad: "Mehmet Demir", sicilNo: "12345", gsm: "5321112233", durum: "katilmayacak", katilimSayisi: 0, plaketDurumu: "Hayir", ulasim: "Hayir", ulasimIli: "Yok", konaklama: "Hayir", konaklamaSayisi: 0, not: "Şehir dışında olacağım, dönüşüm zor.", misafirler: [] },
+            { id: 3, adSoyad: "Burak Kaya", sicilNo: "90123", gsm: "5556667788", durum: "katilacak", katilimSayisi: 1, plaketDurumu: "35.Yil", ulasim: "Evet", ulasimIli: "Il-C", konaklama: "Hayir", konaklamaSayisi: 0, not: "Çok acil ulaşım lazım", misafirler: [] },
+            { id: 4, adSoyad: "Esra Tunc", sicilNo: "45678", gsm: "5054443322", durum: "belirsiz", katilimSayisi: 0, plaketDurumu: "Hayir", ulasim: "Hayir", ulasimIli: "Yok", konaklama: "Hayir", konaklamaSayisi: 0, not: "Perşembe günü kesinlikle dönecek, tekrar arayın.", misafirler: [] },
+            { id: 5, adSoyad: "Cem Çelik", sicilNo: "87654", gsm: "5320001122", durum: "ulasilamadi", katilimSayisi: 0, plaketDurumu: "Hayir", ulasim: "Hayir", ulasimIli: "Yok", konaklama: "Hayir", konaklamaSayisi: 0, not: "", misafirler: [] },
+            { id: 6, adSoyad: "Deniz Ak", sicilNo: "54321", gsm: "5331234567", durum: "katilacak", katilimSayisi: 3, plaketDurumu: "35.Yil", ulasim: "Hayir", ulasimIli: "Yok", konaklama: "Evet", konaklamaSayisi: 3, not: "İki misafir, yerel konaklama istiyor.", misafirler: ["Çocuk", "Yakın"] },
+            { id: 7, adSoyad: "Furkan Öz", sicilNo: "32109", gsm: "5551239876", durum: "katilacak", katilimSayisi: 1, plaketDurumu: "30.Yil", ulasim: "Evet", ulasimIli: "Il-A", konaklama: "Hayir", konaklamaSayisi: 0, not: "Kendisi geliyor.", misafirler: [] },
+        ];
+        
+        // --- YENİ EKLENEN: Masa Atamasını Kaldırma Fonksiyonu ---
+        function unassignFromTable(recordId) {
+            const masaData = localStorage.getItem('masaDuzenleri');
+            if (!masaData) return;
+
+            try {
+                let masaDuzenleri = JSON.parse(masaData);
+                let changesMade = false;
+
+                masaDuzenleri = masaDuzenleri.map(masa => {
+                    const initialCount = masa.atananlar ? masa.atananlar.length : 0;
+                    
+                    // Eğer atananlar listesinde bu ID varsa filtrele ve sil
+                    if (masa.atananlar) {
+                        masa.atananlar = masa.atananlar.filter(atanan => atanan.id !== recordId);
+                    } else {
+                        masa.atananlar = [];
+                    }
+                    
+                    if (masa.atananlar.length !== initialCount) {
+                        changesMade = true;
+                    }
+                    return masa;
+                });
+
+                if (changesMade) {
+                    localStorage.setItem('masaDuzenleri', JSON.stringify(masaDuzenleri));
+                    console.log(`Katılımcı ID: ${recordId} tüm masalardan başarıyla kaldırıldı.`);
+                }
+
+            } catch (e) {
+                console.error("Masa düzeni verisi okunurken/güncellenirken hata oluştu.", e);
+            }
+        }
+
+        // --- Kayıt Getirme Fonksiyonu ---
+        function kayitlariGetir() {
+            const data = localStorage.getItem('katilimKayitlari');
+            
+            if (data === null) {
+                localStorage.setItem('katilimKayitlari', JSON.stringify(initialRecords));
+                return initialRecords;
+            } 
+            
+            try {
+                return JSON.parse(data);
+            } catch (e) {
+                console.error("LocalStorage verisi bozuk veya geçersiz.", e);
+                return [];
+            }
+        }
+        
+        function getMasaLookupMap() {
+            const masaData = localStorage.getItem('masaDuzenleri');
+            if (!masaData) return {};
+            
+            try {
+                const masaDuzenleri = JSON.parse(masaData);
+                const masaLookup = {};
+
+                masaDuzenleri.forEach(masa => {
+                    if (masa.atananlar && Array.isArray(masa.atananlar)) {
+                        masa.atananlar.forEach(atanan => {
+                            masaLookup[atanan.id] = masa.adi; 
+                        });
+                    }
+                });
+                
+                return masaLookup;
+
+            } catch (e) {
+                console.error("LocalStorage masa düzeni verisi bozuk veya geçersiz.", e);
+                return {};
+            }
+        }
+
+
+        let allRecords = kayitlariGetir();
+        let currentFilteredRecords = [];
+        let masaLookup = getMasaLookupMap(); 
+
+        // --- Helper Fonksiyonlar (kayit.html'den taşındı) ---
+        
+        // Ulaşım İl/İlçe Alanını Göster/Gizle
+        function ulasimGosterGizle(isVisible) {
+            document.getElementById('ulasim-il-group').style.display = isVisible ? 'block' : 'none';
+            if (!isVisible) {
+                document.getElementById('modal-ulasimIli').value = ''; 
+            }
+        }
+
+        // Konaklama Kişi Sayısı Alanını Göster/Gizle
+        function konaklamaGosterGizle(isVisible) {
+            document.getElementById('konaklama-sayisi-group').style.display = isVisible ? 'block' : 'none';
+            if (!isVisible) {
+                document.getElementById('modal-konaklamaSayisi').value = 0; 
+            }
+        }
+        
+        // Misafir Inputlarını Dinamik Olarak Oluşturur
+        function misafirAlanlariniOlustur(uyeKatilimSayisi, initialMisafirler = []) {
+            const container = document.getElementById('misafir-input-list');
+            container.innerHTML = ''; 
+            // Katılımcı sayısından 1 (üye) çıkarılarak misafir sayısı bulunur.
+            const misafirSayisi = uyeKatilimSayisi > 0 ? uyeKatilimSayisi - 1 : 0;
+            
+            document.querySelector('.misafir-count-info').textContent = `(${misafirSayisi} kişi)`;
+
+            for (let i = 0; i < misafirSayisi; i++) {
+                const misafirDiv = document.createElement('div');
+                misafirDiv.classList.add('misafir-input-item');
+                
+                const label = document.createElement('label');
+                label.textContent = `${i + 1}. Misafir Adı Soyadı:`;
+                
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.name = 'modal-misafir-adi';
+                input.placeholder = `Misafir ${i + 1}`;
+                
+                // Eğer başlangıç verisi varsa input'a yaz
+                if (initialMisafirler[i]) {
+                    input.value = initialMisafirler[i];
+                }
+
+                misafirDiv.appendChild(label);
+                misafirDiv.appendChild(input);
+                container.appendChild(misafirDiv);
+            }
+        }
+
+        // Durum değiştiğinde katılım sayısını ve diğer alanları kontrol eden fonksiyon
+        function durumDegisti() {
+            const durum = document.getElementById('modal-durum').value;
+            const katilimInput = document.getElementById('modal-katilimSayisi');
+
+            if (durum === 'katilmayacak' || durum === 'ulasilamadi' || durum === 'belirsiz') {
+                katilimInput.value = 0;
+                katilimInput.disabled = true;
+                
+                // Durum Katılmayacaksa Konaklama/Ulaşımı Sıfırla
+                document.getElementById('modal-ulasim-hayir').checked = true;
+                ulasimGosterGizle(false);
+                document.getElementById('modal-konaklama-hayir').checked = true;
+                konaklamaGosterGizle(false);
+            } else { // Durum "katilacak" ise
+                katilimInput.disabled = false;
+                if (parseInt(katilimInput.value) <= 0) {
+                     katilimInput.value = 1; // Katılacaksa minimum 1 kişi
+                }
+            }
+        }
+
+        // --- openEditModal fonksiyonu GÜNCELLENDİ (Tüm Alanlar Eklendi) ---
+        function openEditModal(recordId) {
+            const record = allRecords.find(r => r.id === recordId);
+            if (!record) {
+                alert("Kayıt bulunamadı!");
+                return;
+            }
+
+            document.getElementById('modal-record-id').value = recordId;
+            document.getElementById('modal-title').textContent = `Kaydı Tamamen Düzenle: ${record.adSoyad} (ID: ${recordId})`;
+            
+            // 1. Temel Alanları Doldur
+            document.getElementById('modal-durum').value = record.durum;
+            document.getElementById('modal-katilimSayisi').value = record.katilimSayisi; 
+            document.getElementById('modal-gsm').value = record.gsm || ''; 
+            document.getElementById('modal-plaketDurumu').value = record.plaketDurumu;
+            document.getElementById('modal-not').value = record.not || '';
+
+            // Duruma göre Katılım Sayısı alanını ayarla (misafirler için önce bir kere çağır)
+            durumDegisti();
+
+            // 2. Misafir Alanlarını Doldur
+            misafirAlanlariniOlustur(record.katilimSayisi, record.misafirler);
+            
+            // 3. Ulaşım Alanlarını Doldur
+            const ulasimCheck = record.ulasim === 'Evet';
+            document.getElementById(`modal-ulasim-${ulasimCheck ? 'evet' : 'hayir'}`).checked = true;
+            ulasimGosterGizle(ulasimCheck);
+            if (ulasimCheck) {
+                document.getElementById('modal-ulasimIli').value = record.ulasimIli;
+            } else {
+                 document.getElementById('modal-ulasimIli').value = '';
+            }
+            
+            // 4. Konaklama Alanlarını Doldur
+            const konaklamaCheck = record.konaklama === 'Evet';
+            document.getElementById(`modal-konaklama-${konaklamaCheck ? 'evet' : 'hayir'}`).checked = true;
+            konaklamaGosterGizle(konaklamaCheck);
+            if (konaklamaCheck) {
+                document.getElementById('modal-konaklamaSayisi').value = record.konaklamaSayisi;
+            } else {
+                document.getElementById('modal-konaklamaSayisi').value = 0;
+            }
+            
+            // 5. Dinamik Event Listener'ları Bağla
+            // Katılım sayısı inputuna dinleyici ekle (misafirleri dinamik güncellemek için)
+            document.getElementById('modal-katilimSayisi').oninput = function() {
+                const count = parseInt(this.value) || 0;
+                const durum = document.getElementById('modal-durum').value;
+
+                if (durum !== 'katilacak' && count > 0) {
+                     alert("Durum 'Katılacak' değilken kişi sayısı 0 olmalıdır.");
+                     this.value = 0;
+                     misafirAlanlariniOlustur(0);
+                } else if (durum === 'katilacak' && count <= 0) {
+                     alert("Durum 'Katılacak' ise kişi sayısı en az 1 olmalıdır.");
+                     this.value = 1;
+                     misafirAlanlariniOlustur(1);
+                } else {
+                     misafirAlanlariniOlustur(count);
+                }
+            };
+            
+            // Durum select'ine dinleyici ekle (diğer alanları sıfırlamak için)
+            document.getElementById('modal-durum').onchange = function() {
+                durumDegisti();
+                const count = parseInt(document.getElementById('modal-katilimSayisi').value) || 0;
+                misafirAlanlariniOlustur(count);
+            };
+
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        // --- saveInPlaceUpdate fonksiyonu GÜNCELLENDİ (Masa Kaldırma Eklendi) ---
+        function saveInPlaceUpdate() {
+            const recordId = parseInt(document.getElementById('modal-record-id').value);
+            
+            // 1. Alanları Oku
+            const durum = document.getElementById('modal-durum').value;
+            let katilimSayisi = parseInt(document.getElementById('modal-katilimSayisi').value) || 0;
+            const gsm = document.getElementById('modal-gsm').value.trim();
+            const plaketDurumu = document.getElementById('modal-plaketDurumu').value;
+            const not = document.getElementById('modal-not').value.trim();
+            
+            const ulasim = document.querySelector('input[name="modal-ulasim"]:checked').value;
+            let ulasimIli = ulasim === 'Evet' ? document.getElementById('modal-ulasimIli').value.trim() : 'Yok';
+            
+            const konaklama = document.querySelector('input[name="modal-konaklama"]:checked').value;
+            let konaklamaSayisi = konaklama === 'Evet' ? (parseInt(document.getElementById('modal-konaklamaSayisi').value) || 0) : 0;
+            
+            // Misafir adlarını oku ve filtrele
+            const misafirInputs = document.querySelectorAll('#misafir-input-list input[name="modal-misafir-adi"]');
+            const misafirler = Array.from(misafirInputs).map(input => input.value.trim()).filter(val => val.length > 0);
+
+            // 2. Kayıt Index'i ve Eski Durumu Alma
+            const recordIndex = allRecords.findIndex(r => r.id === recordId);
+            if (recordIndex === -1) {
+                alert("Kayıt bulunamadı, güncellenemiyor.");
+                return;
+            }
+            
+            const record = allRecords[recordIndex];
+            const oldDurum = record.durum; // <--- ESKİ DURUMU YAKALA!
+
+            // 3. Genel Alan Kontrolleri
+            if (!gsm || gsm.length < 10) {
+                alert("Lütfen geçerli bir GSM numarası (en az 10 haneli) girin.");
+                return;
+            }
+            if (katilimSayisi < 0) {
+                 alert("Katılımcı kişi sayısı geçerli bir sayı olmalıdır (0 veya üzeri).");
+                return;
+            }
+
+            // 4. Durum/Katılım Tutarlılık Kontrolleri
+            if (durum !== 'katilacak') {
+                if (katilimSayisi > 0) {
+                    katilimSayisi = 0;
+                }
+                konaklamaSayisi = 0;
+                ulasimIli = 'Yok';
+            } else {
+                // Katılacaksa minimum 1 kişi olmalı
+                if (katilimSayisi === 0) {
+                    katilimSayisi = 1;
+                }
+                
+                // Misafir Sayısı Kontrolü
+                const misafirSayisiGerekli = katilimSayisi - 1;
+                if (misafirler.length !== misafirSayisiGerekli) {
+                    alert(`UYARI: ${katilimSayisi} kişi beyan ettiniz, ancak ${misafirler.length} misafir adı girdiniz. Lütfen kişi sayısını misafir sayınıza uygun olarak düzeltin. Toplam kişi sayısı (${misafirler.length + 1}) olarak güncellenecektir.`);
+                    katilimSayisi = misafirler.length + 1;
+                }
+
+                // Ulaşım/Konaklama Kontrolü
+                if (ulasim === 'Evet' && !ulasimIli) {
+                     alert("Ulaşım 'Evet' ise Gidiş Yeri (İl/İlçe) alanı boş bırakılamaz.");
+                     return;
+                }
+                if (konaklama === 'Evet' && konaklamaSayisi <= 0) {
+                     alert("Konaklama 'Evet' ise Konaklama Kişi Sayısı en az 1 olmalıdır.");
+                     return;
+                }
+                 if (konaklama === 'Evet' && konaklamaSayisi > katilimSayisi) {
+                     alert(`Konaklama Kişi Sayısı (${konaklamaSayisi}), Toplam Katılımcı Sayısından (${katilimSayisi}) fazla olamaz. Konaklama sayısı katılımcı sayısına eşitlenecektir.`);
+                     konaklamaSayisi = katilimSayisi;
+                }
+            }
+            
+            // --- YENİ MANTIK: MASA ATAMASINI KALDIRMA KONTROLÜ ---
+            // Eski durum 'katilacak' ise ve yeni durum 'katilacak' değilse, masadan kaldır.
+            if (oldDurum === 'katilacak' && durum !== 'katilacak') {
+                unassignFromTable(recordId);
+                // Console log, unassignFromTable içinde mevcut
+            }
+            // ----------------------------------------------------
+
+
+            // 5. Kaydı Güncelle
+            record.durum = durum;
+            record.katilimSayisi = katilimSayisi;
+            record.gsm = gsm;
+            record.plaketDurumu = plaketDurumu;
+            record.ulasim = ulasim;
+            record.ulasimIli = ulasimIli;
+            record.konaklama = konaklama;
+            record.konaklamaSayisi = konaklamaSayisi;
+            record.misafirler = misafirler; 
+            record.not = not;
+            
+            allRecords[recordIndex] = record;
+            
+            // Local Storage'a kaydet
+            localStorage.setItem('katilimKayitlari', JSON.stringify(allRecords));
+
+            // Arayüzü Güncelle
+            closeEditModal();
+            masaLookup = getMasaLookupMap();
+            filtrele(); 
+            
+            alert(`✅ ${record.adSoyad} kaydı tüm detaylarıyla başarıyla güncellendi!`);
+        }
+        
+        // --- TÜM VERİYİ ŞİFRELİ SİLME FONKSİYONU ---
+        function sifirlaVeSil() {
+            const correctPassword = "neco";
+            
+            if (!confirm("🚨 DİKKAT: Bu işlem tüm kayıtlı katılımcı verisini (localStorage) kalıcı olarak silecektir. Emin misiniz?")) {
+                return;
+            }
+
+            const password = prompt("Lütfen silme işlemini onaylamak için şifreyi girin:");
+            
+            if (password === null || password.toLowerCase() !== correctPassword) {
+                alert("Şifre yanlış veya işlem iptal edildi. Silme işlemi yapılmadı.");
+                return;
+            }
+
+            localStorage.setItem('katilimKayitlari', '[]'); 
+            localStorage.setItem('masaDuzenleri', '[]'); 
+            
+            sessionStorage.removeItem('editRecordId');
+
+            alert("✅ Tüm katılımcı kayıtları ve masa düzeni verisi başarıyla silindi ve sistem sıfırlandı!");
+            
+            window.location.reload(); 
+        }
+
+
+        // --- İSTATİSTİK GÜNCELLEME FONKSİYONU ---
+        function updateStatistics() {
+            const totalRecords = allRecords.length; 
+            const attendingMembers = allRecords.filter(r => r.durum === 'katilacak').length;
+            const notAttending = allRecords.filter(r => r.durum === 'katilmayacak').length;
+            const uncertain = allRecords.filter(r => r.durum === 'belirsiz').length;
+            const unreachable = allRecords.filter(r => r.durum === 'ulasilamadi').length;
+
+            const attendingRecords = allRecords.filter(r => r.durum === 'katilacak');
+            const totalGuests = attendingRecords.reduce((sum, record) => sum + (record.katilimSayisi || 0), 0); 
+            const totalMisafir = attendingRecords.reduce((sum, record) => sum + (record.katilimSayisi > 0 ? record.katilimSayisi - 1 : 0), 0); 
+            
+            const plaque30 = attendingRecords.filter(r => r.plaketDurumu === '30.Yil').length;
+            const plaque35 = attendingRecords.filter(r => r.plaketDurumu === '35.Yil').length;
+
+            const transportNeeded = allRecords.filter(r => r.ulasim === 'Evet' && r.durum === 'katilacak').length; 
+            const accommodationNeeded = allRecords.filter(r => r.konaklama === 'Evet' && r.durum === 'katilacak').reduce((sum, record) => sum + (record.konaklamaSayisi || 0), 0);
+            
+            document.getElementById('stat-total-records').textContent = totalRecords;
+            document.getElementById('stat-attending-members').textContent = attendingMembers;
+            document.getElementById('stat-not-attending').textContent = notAttending;
+            document.getElementById('stat-uncertain').textContent = uncertain;
+            document.getElementById('stat-unreachable').textContent = unreachable;
+            
+            document.getElementById('stat-total-guests').textContent = totalGuests;
+            document.getElementById('stat-total-misafir').textContent = totalMisafir; 
+            
+            document.getElementById('stat-plaque-30').textContent = plaque30;
+            document.getElementById('stat-plaque-35').textContent = plaque35;
+
+            document.getElementById('stat-transport-needed').textContent = transportNeeded;
+            document.getElementById('stat-accommodation-needed').textContent = accommodationNeeded;
+        }
+
+        // --- Yardımcı Fonksiyon: Not HTML'ini Duruma Göre Hazırlama ---
+        function getNoteHtml(record) {
+            let noteText = record.not || '';
+            let style = '';
+
+            if (record.durum === 'katilmayacak' || record.durum === 'belirsiz') {
+                if (!noteText) {
+                    noteText = '(Notsuz Kayıt)';
+                    style = 'color:#dc3545;'; 
+                }
+                return `<span class="note-info" style="${style}">${noteText}</span>`;
+            } else if (record.durum === 'ulasilamadi') {
+                noteText = '(Ulaşılamadı)';
+                style = 'color:#6c757d;';
+                return `<span class="note-info" style="${style}">${noteText}</span>`;
+            } else if (record.durum === 'katilacak' && noteText) {
+                style = 'color:#28a745;'; 
+                return `<span class="note-info" style="${style}">Katılım Notu: ${noteText}</span>`;
+            }
+            return '-'; 
+        }
+
+        // --- Detay Göster/Gizle Fonksiyonu ---
+        function toggleDetails(button, recordId) {
+            const mainRow = button.closest('tr');
+            const nextRow = mainRow.nextElementSibling;
+            
+            // Gizle
+            if (nextRow && nextRow.classList.contains('detail-row')) {
+                nextRow.remove();
+                button.textContent = '[+] Detay Göster';
+                button.classList.remove('active');
+            } else {
+                // Göster
+                const record = allRecords.find(r => r.id === recordId);
+                if (!record) return;
+
+                const detailRow = document.createElement('tr');
+                detailRow.classList.add('detail-row');
+                
+                // SÜTUN SAYISI: 9
+                const colSpan = 9; 
+
+                // Ulaşım Bilgisi Formatlama
+                let ulasimContent = `<span>❌ İstemiyor</span>`;
+                if (record.ulasim === 'Evet' && record.durum === 'katilacak') {
+                    const ilText = (record.ulasimIli && record.ulasimIli !== 'Yok') ? `<strong>${record.ulasimIli}</strong>` : 'Belirtilmemiş';
+                    ulasimContent = `<span>✅ İstiyor</span><br><span>Gidiş Yeri: ${ilText}</span>`;
+                }
+                
+                // Konaklama Bilgisi Formatlama
+                let konaklamaContent = `<span>❌ İstemiyor</span>`;
+                if (record.konaklama === 'Evet' && record.durum === 'katilacak') {
+                    konaklamaContent = `<span>✅ İstiyor</span><br><span>Kişi Sayısı: <strong>${record.konaklamaSayisi}</strong></span>`;
+                }
+
+                detailRow.innerHTML = `
+                    <td colspan="${colSpan}">
+                        <div class="detail-content">
+                            <div class="detail-item">
+                                <strong>🚌 Ulaşım İhtiyacı</strong>
+                                ${ulasimContent}
+                            </div>
+                            <div class="detail-item">
+                                <strong>🛌 Konaklama Durumu</strong>
+                                ${konaklamaContent}
+                            </div>
+                            <div class="detail-item">
+                                <strong>📞 GSM Bilgisi</strong>
+                                <span>${record.gsm || 'Bilinmiyor'}</span>
+                            </div>
+                        </div>
+                    </td>
+                `;
+
+                mainRow.after(detailRow);
+                button.textContent = '[-] Detay Gizle';
+                button.classList.add('active');
+            }
+        }
+        
+        // --- Tablo Çizme Fonksiyonu ---
+        function renderTable(records) {
+            const listBody = document.getElementById('katilim-listesi');
+            listBody.innerHTML = ''; 
+            
+            if (records.length === 0) {
+                listBody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: #6c757d;">Filtrelere uygun kayıt bulunamadı.</td></tr>`;
+                return;
+            }
+
+            records.forEach(record => {
+                const row = listBody.insertRow();
+                row.classList.add('main-row'); 
+                
+                const misafirNamesHtml = record.misafirler && record.misafirler.length > 0 && record.durum === 'katilacak'
+                    ? `<div class="guest-info">Misafirler: ${record.misafirler.join(', ')}</div>`
+                    : '';
+                    
+                const adSoyadCell = row.insertCell();
+                adSoyadCell.innerHTML = `
+                    <strong>${record.adSoyad}</strong>
+                    ${misafirNamesHtml}
+                `;
+                
+                const masaAdi = masaLookup[record.id] || 'Atanmadı';
+                const masaDisplayClass = masaAdi === 'Atanmadı' ? 'masa-adi-display not-assigned' : 'masa-adi-display';
+                const masaHtml = `<span class="${masaDisplayClass}">${masaAdi}</span>`;
+
+                row.insertCell().textContent = record.sicilNo;
+                row.insertCell().innerHTML = formatStatus(record.durum);
+                row.insertCell().textContent = record.katilimSayisi > 0 ? record.katilimSayisi : '-';
+                
+                row.insertCell().innerHTML = masaHtml;
+
+                row.insertCell().textContent = record.plaketDurumu === 'Hayir' ? '-' : record.plaketDurumu;
+                
+                row.insertCell().innerHTML = getNoteHtml(record);
+
+                // Detay Butonu Hücresi
+                const detailButtonCell = row.insertCell();
+                detailButtonCell.innerHTML = `
+                    <button class="toggle-btn" onclick="toggleDetails(this, ${record.id})">
+                        [+] Detay Göster
+                    </button>
+                `;
+
+                // İşlem Hücresi (Mini Düzenleme Modalını Açacak)
+                row.insertCell().innerHTML = `
+                    <button class="edit-btn" onclick="openEditModal(${record.id})">⚙️ Tam Düzenle</button>
+                `;
+            });
+        }
+        
+        // --- Diğer Yardımcı Fonksiyonlar (Aynı Kaldı) ---
+        function formatStatus(durum) {
+            const map = {
+                "katilacak": { text: "Katılacak", class: "status-katilacak" },
+                "katilmayacak": { text: "Katılamayacak", class: "status-katilmayacak" },
+                "belirsiz": { text: "Belirsiz", class: "status-belirsiz" },
+                "ulasilamadi": { text: "Ulaşılamadı", class: "status-ulasilamadi" }
+            };
+            const info = map[durum] || { text: durum, class: "status-ulasilamadi" };
+            return `<span class="status-badge ${info.class}">${info.text}</span>`;
+        }
+
+        function filtrele() {
+            allRecords = kayitlariGetir(); 
+            masaLookup = getMasaLookupMap(); 
+
+            const searchVal = document.getElementById('search-input').value.toLowerCase();
+            const statusFilter = document.getElementById('filter-status').value;
+            const plaqueFilter = document.getElementById('filter-plaque').value;
+            const needsFilter = document.getElementById('filter-needs').value;
+
+            let filtered = allRecords.filter(record => {
+                const matchesSearch = record.adSoyad.toLowerCase().includes(searchVal) || (record.sicilNo && record.sicilNo.includes(searchVal));
+                if (!matchesSearch) return false;
+
+                const matchesStatus = statusFilter === 'all' || record.durum === statusFilter;
+                if (!matchesStatus) return false;
+
+                const matchesPlaque = plaqueFilter === 'all' || record.plaketDurumu === plaqueFilter;
+                if (!matchesPlaque) return false;
+
+                if (needsFilter === 'ulasim' && record.ulasim !== 'Evet') return false;
+                if (needsFilter === 'konaklama' && record.konaklama !== 'Evet') return false;
+                
+                return true;
+            });
+
+            filtered.sort((a, b) => {
+                const nameA = a.adSoyad.toLowerCase();
+                const nameB = b.adSoyad.toLowerCase();
+                if (nameA < nameB) return -1;
+                if (nameA > nameB) return 1;
+                return 0;
+            });
+
+            currentFilteredRecords = filtered; 
+            renderTable(filtered);
+            updateStatistics(); 
+        }
+
+        // --- CSV İndirme Fonksiyonu (Masa Adı Eklendi) ---
+        function exportToCSV() {
+            if (currentFilteredRecords.length === 0) {
+                alert("İndirilecek filtrelenmiş kayıt bulunamadı.");
+                return;
+            }
+            
+            const header = ["Ad Soyad", "Sicil No", "GSM", "Durum", "Katılımcı Sayısı", "Masa Adı", "Misafir İsimleri", "Plaket Durumu", "Ulaşım İstiyor", "Ulaşım İl", "Konaklama İstiyor", "Konaklama Kişi Sayısı", "Not"];
+            
+            const rows = currentFilteredRecords.map(r => {
+                const masaAdi = masaLookup[r.id] || 'Atanmadı'; 
+                
+                return [
+                    `"${r.adSoyad}"`,
+                    `"${r.sicilNo}"`,
+                    `"${r.gsm}"`,
+                    `"${r.durum}"`,
+                    r.katilimSayisi,
+                    `"${masaAdi}"`, 
+                    `"${r.misafirler ? r.misafirler.join(', ') : ''}"`, 
+                    `"${r.plaketDurumu}"`,
+                    `"${r.ulasim}"`,
+                    `"${r.ulasimIli || ''}"`, 
+                    `"${r.konaklama}"`,
+                    r.konaklamaSayisi,
+                    `"${r.not || ''}"` 
+                ];
+            });
+
+            let csvContent = header.join(";") + "\n";
+            rows.forEach(row => {
+                csvContent += row.join(";") + "\n";
+            });
+
+            const BOM = "\ufeff"; 
+            const csvDataWithBOM = BOM + csvContent;
+
+            const blob = new Blob([csvDataWithBOM], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            if (link.download !== undefined) {
+                const url = URL.createObjectURL(blob);
+                link.setAttribute("href", url);
+                link.setAttribute("download", "Katilim_Raporu_Filtrelenmis.csv");
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } else {
+                alert("Tarayıcınız CSV indirmeyi desteklemiyor.");
+            }
+        }
+
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', () => {
+            filtrele(); 
+        });
+        
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+            // Modal kapatıldığında event listener'ları temizlemek iyi bir pratik olabilir.
+            document.getElementById('modal-katilimSayisi').oninput = null;
+            document.getElementById('modal-durum').onchange = null;
+        }
+
+    </script>
+</body>
+</html>
